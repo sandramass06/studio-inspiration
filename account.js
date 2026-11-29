@@ -69,6 +69,8 @@ async function start(){
  if(!user){guest(returning?'Demandez un nouveau lien si votre connexion n’a pas abouti.':undefined);return;}
  await access();
  if(url.searchParams.get('payment')==='success'&&atelier.hidden){for(let i=0;i<8&&atelier.hidden;i++){await sleep(2000);await access();}}
+ if(url.searchParams.get('payment')==='cancel'&&!buy.hidden)say('Paiement annulé. Aucun achat confirmé. Tu peux réessayer quand tu le souhaites.');
+ if(url.searchParams.get('payment')==='success'&&atelier.hidden)say('Confirmation du paiement en attente. Actualise cette page dans quelques instants.');
  if(returning||url.searchParams.has('payment'))el('compte').scrollIntoView();
 }
 window.addEventListener('storage',e=>{if(e.key===key&&!busy){validate().then(u=>{user=u;return u?access():guest();}).catch(failure);}});
