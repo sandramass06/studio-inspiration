@@ -308,6 +308,7 @@ if(p==='Robe')return [p,'Veste / Manteau',bag,shoes];
 if(p==='Veste / Manteau')return [p,bottom,bag,shoes];
 return [p,'Haut / Pull',bottom,shoes];
 }
+const downloadUrls=new Set();
 let analysisRequest=0;
 async function show(h){
 current=h;
@@ -318,6 +319,7 @@ let palettes;
 try{({palettes}=await window.studioAnalyze(h,$('universe').value,rotationTenues.map(v=>v%3)));}catch(e){if(request===analysisRequest)$('harmonies').textContent='Analyse indisponible. Vérifie ta connexion et ton accès.';return false;}
 if(request!==analysisRequest||current!==h)return false;
 const own=document.querySelector('input[name="display"]:checked').value==='photo';
+for(const prepared of downloadUrls)URL.revokeObjectURL(prepared);downloadUrls.clear();
 $('harmonies').replaceChildren();
 palettes.forEach(([title,list],style)=>{
 if($('universe').value==='mode'&&new Set(list.slice(1)).size===1){
@@ -746,7 +748,7 @@ const universe=$('universe').value;const title=box.querySelector('strong')?.text
     el.style.objectFit='contain';
   });
 },
-      ignoreElements:el=>el.tagName==='BUTTON'
+      ignoreElements:el=>el.tagName==='BUTTON'||el.classList.contains('prepared-download')||el.classList.contains('download-status')
     });
     const image=document.createElement('canvas');
     image.width=canvas.width;
@@ -762,12 +764,23 @@ const universe=$('universe').value;const title=box.querySelector('strong')?.text
     ctx.fillText(universe==='mode'?'Ma tenue personnalisée':'Mon inspiration personnalisée',image.width/2,105);
     ctx.drawImage(canvas,0,140);
     if(cloud){const small=document.createElement('canvas');const scale=Math.min(1,2400/Math.max(image.width,image.height));small.width=Math.round(image.width*scale);small.height=Math.round(image.height*scale);small.getContext('2d').drawImage(image,0,0,small.width,small.height);let encoded=small.toDataURL('image/jpeg',.96);for(const quality of [.92,.88,.84]){if(encoded.length<=2800000)break;encoded=small.toDataURL('image/jpeg',quality);}if(encoded.length>2800000)throw Error('image_too_large');await window.studioSaveInspiration(universe,title,encoded);alert('Inspiration enregistrée dans ton compte.');return;}
+    const blob=await new Promise(resolve=>image.toBlob(resolve,'image/png'));
+    if(!blob)throw Error('export_failed');
+    if(!box.isConnected)return;
+    const previous=box.querySelector('.prepared-download');
+    if(previous){URL.revokeObjectURL(previous.href);downloadUrls.delete(previous.href);previous.remove();}
     const lien=document.createElement('a');
+    lien.className='prepared-download';
     lien.download='Studio-Inspiration-'+universe+'-'+(i+1)+'.png';
-    lien.href=image.toDataURL('image/png');
-    document.body.appendChild(lien);
+    lien.href=URL.createObjectURL(blob);downloadUrls.add(lien.href);
+    lien.textContent='Télécharger le fichier PNG';
+    lien.style.cssText='display:block;text-align:center;padding:14px;margin-top:10px;color:#654c3d;font-weight:600;text-underline-offset:4px;';
+    box.appendChild(lien);
+    let status=box.querySelector('.download-status');
+    if(!status){status=document.createElement('p');status.className='download-status';status.setAttribute('role','status');box.appendChild(status);}
+    status.textContent='Image prête. Si le téléchargement ne démarre pas, utilise le lien ci-dessus.';
+    status.style.cssText='font-size:13px;color:#75675e;text-align:center;';
     lien.click();
-    lien.remove();
   }catch(e){
     alert('Enregistrement impossible. Réessaie.');
   }finally{
