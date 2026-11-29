@@ -22,3 +22,6 @@ Tests utilisateurs 10–20 personnes, mesurer activation et conversion, corriger
 
 ## Critères
 Chaque étape testée sur branche de développement; ne pas confondre fichier référencé et modèle distinct opérationnel. Aucun engagement marchand ou service payant sans accord. Les objectifs de catalogue, prix et quotas sont des hypothèses de travail à valider.
+
+## Extension mode masculine et mixte
+Prévoir un choix de styles vestimentaires femme, homme et mixte sans imposer le genre de la personne. Objectifs indicatifs révisés : 60 modèles femme, 60 homme, 25 décoration, 15 maquillage, 40 bijoux/accessoires (200 au total). Ajouter chemises, polos, chinos, bermudas, blazers, bombers, derbies, ceintures et montres; associations et shopping adaptés. Soumis aux vérifications de droits, coûts et faisabilité de l’audit préalable. Aucun changement du moteur d’harmonies.
