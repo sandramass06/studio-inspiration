@@ -6,9 +6,9 @@ const universes=new Set(['mode','deco','beaute','bijoux']);
 let choice=null, id=null;
 try{choice=localStorage.getItem(key)}catch{}
 function track(event,universe){
- if(choice!=='yes'||!allowed.has(event)||!analyticsConfig.token||analyticsConfig.host!=='https://eu.i.posthog.com')return;
+ if(location.hostname!=='studio-inspiration-test.pages.dev'||choice!=='yes'||!allowed.has(event)||!analyticsConfig.token||analyticsConfig.host!=='https://eu.i.posthog.com')return;
  if(!id)id=crypto.randomUUID();
- const properties={distinct_id:id,$process_person_profile:false,$geoip_disable:true,environment:location.hostname==='studio-inspiration-test.pages.dev'?'test':'production'};
+ const properties={distinct_id:id,$process_person_profile:false,$geoip_disable:true,environment:'test'};
  if(universes.has(universe))properties.universe=universe;
  fetch(analyticsConfig.host+'/i/v0/e/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:analyticsConfig.token,event,properties}),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
 }
