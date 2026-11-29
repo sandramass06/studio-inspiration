@@ -98,7 +98,7 @@ deco:['Canapé','Fauteuil','Mur','Rideaux','Tapis','Meuble','Coussins'],
 bijoux:['Collier','Bracelet','Bague','Boucles d’oreilles','Montre'],
 beaute:['Rouge à lèvres','Fard à paupières','Blush','Vernis']
 };
-const localPhotos={"Mur":"mur","Rideaux":"rideaux","Fauteuil":"fauteuil","Meuble":"meuble","Coussins":"coussins","Tapis":"tapis","Rouge à lèvres":"rouge-levres","Fard à paupières":"fard","Blush":"blush","Vernis":"vernis","Collier":"collier","Bracelet":"bracelet","Bague":"bague","Boucles d’oreilles":"boucles","Montre":"montre"};
+const localPhotos={"Canapé":"canape","Mur":"mur","Rideaux":"rideaux","Fauteuil":"fauteuil","Meuble":"meuble","Coussins":"coussins","Tapis":"tapis","Rouge à lèvres":"rouge-levres","Fard à paupières":"fard","Blush":"blush","Vernis":"vernis","Collier":"collier","Bracelet":"bracelet","Bague":"bague","Boucles d’oreilles":"boucles","Montre":"montre"};
 const ids={
 ...localPhotos,
 'Canapé':'local-canape',
@@ -126,6 +126,7 @@ const tan=clamp((r-b-25)/25)*clamp((252-r)/8);
 const inside=(l,t,rr,bb)=>x>=l&&x<=rr&&y>=t&&y<=bb?1:0;
 switch(n){
 case 'Mur':return pink*inside(0,0,1,.86);
+case 'Canapé':return blue*inside(0,0,1,.83);
 case 'Fauteuil':return blue*inside(.04,.02,.96,.84);
 case 'Rideaux':return tan*clamp((b-g+55)/20)*inside(.10,.025,.90,.975);
 case 'Meuble':return tan*inside(.055,.155,.945,.765)*(1-Math.max(inside(.478,.414,.498,.539),inside(.505,.414,.525,.539)));
@@ -263,7 +264,6 @@ if(n==='Gilet / Cardigan'){
 mask=Math.max(0,Math.min(1,(r-b-5)/12));
 if(Math.min(r,g,b)<130&&r-g>20&&g-b>10)mask=0;
 }
-if(n==='Canapé')mask=Math.max(0,Math.min(1,(b-r-5)/15));
 if((n==='Sac'||n==='Petit sac')&&Math.max(r,g,b)-Math.min(r,g,b)>25&&r>b+15)mask*=.15;
 const gain=jewel?(light<65?.22:.55):(shirt?(delta<0?.55:.20):(delta<0?(light<65?.35:.78):(light<65?.5:.4)));
 for(let j=0;j<3;j++){
