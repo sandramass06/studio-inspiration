@@ -24,3 +24,6 @@ Branche release/commercial-v1 uniquement. Ne pas publier main, activer Stripe r�
 - PostHog : cinq paramètres de confidentialité revérifiés ; configuration source sans token. Injection au build test et réception réelle à confirmer.
 - Icônes PNG : intégration non confirmée ; manifeste SVG actuel conservé.
 - Aucun changement des harmonies ni de main. Aucun paiement réel.
+
+## Validation navigateur Work — 29 novembre 2026
+Selon le rapport Work transmis par capture d’écran : déploiement Cloudflare test réussi à 12:27:14 (heure française), commit b142600 ; page et fichiers analytics concordants. Consentement accepté, démonstration cardigan consultée. PostHog projet 372192 : studio_visit à 13:10:12 et demo_viewed (mode) à 13:10:15, même identifiant anonyme. Ces deux événements sont validés par le rapport Work, sans confirmation indépendante via le snapshot PostHog antérieur. Aucun changement public ni dépense signalés. Les quatre autres événements et les icônes mobiles restent à valider.
