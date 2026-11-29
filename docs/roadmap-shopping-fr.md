@@ -1,27 +1,47 @@
-# Studio Inspiration — feuille de route
+# Studio Inspiration — feuille de route commerciale définitive
+Validée par la propriétaire le 29 novembre 2026. Périmètre figé jusqu'au lancement. Les éléments ci-dessous sont des objectifs, non des réalisations attestées.
 
-29 novembre 2026. Développement exclusivement sur release/commercial-v1 et site de test. Aucun coût supplémentaire, aucun lancement commercial ni modification de la version publique. Conserver moteur d’harmonies, comptes, sécurité, paiement et sauvegardes validés.
+## Positionnement
+Photographiez. Associez. Trouvez. Application ludique, intuitive, professionnelle, moderne et différenciante : partir de ce que le client possède, personnaliser, modifier individuellement et trouver des articles équivalents. Quatre univers : mode femme/homme/mixte, décoration, maquillage, bijoux/accessoires femme/homme/mixte.
 
-## 1. Variété
-Objectif indicatif : 60 modèles mode, 25 décoration, 15 maquillage, 25 bijoux. Inventorier les ressources réellement utilisables, vérifier droits et masques de recoloration, varier les sélections sans modifier le moteur de couleurs. Styles et occasions.
+## 1. Audit préalable
+Inventaire et preuves des droits des images existantes et nouvelles (commercialisation, modification, recoloration, export, promotion), licences des outils, antériorités de marque, conditions des catalogues et affiliation, coûts pour 100/1000/10000 utilisateurs, sauvegarde/restauration, séparation test/production. Voir audit-faisabilite-fr.md. Bloquer les fonctionnalités dépendantes de droits ou coûts non vérifiés.
 
-## 2. Shopping
-Articles équivalents réellement commercialisés, catégorie/couleur/coupe/style, plusieurs enseignes et budgets, liste shopping. Étudier Awin et autres catalogues, droits, conditions et coût avant intégration. Ne pas inventer disponibilité, prix ou liens. Affiliation transparente. Commencer par mode puis autres univers.
+## 2. Architecture
+Conserver les fonctionnalités validées et le moteur d'harmonies. Bibliothèque structurée, catégories/filtres centralisés, architecture shopping extensible, éviter les réécritures.
 
-## 3. Univers connectés
-Tenue avec bijoux et maquillage, décoration à partir d’un élément existant, import de plusieurs pièces et vérification des associations.
+## 3. Visuels
+Objectif indicatif 200 : 60 femme, 60 homme, 25 décoration, 15 maquillage, 40 bijoux/accessoires. Qualité avant quantité, netteté, réalisme, masques, diversité et provenance documentée.
 
-## 4. Offre
-Hypothèse à tester : trois analyses gratuites, accès complet à 14,90 €, affiliation. Quotas côté serveur, protection contre abus, conserver droits acquis. Pas de promesse de rentabilité.
+## 4. Personnalisation
+Styles, occasions, saisons, budget shopping, niveau d'audace, préférences couleurs/styles, matières pertinentes, remplacement individuel, explications, import de plusieurs pièces et compatibilité. Ne pas promettre une reconnaissance de matière fiable à partir d'une photo seule.
 
-## 5. Acquisition
-Exports partageables avec marque discrète, avant/après, comparaison de deux inspirations, pages publiques utiles et référencement, Instagram/Pinterest sans visage, collaborations micro-influenceurs sans dépenses initiales.
+## 5. Shopping
+Recherches ciblées catégorie/couleur/coupe/style, liste shopping, budget si source compatible. Liens de recherche clairement identifiés, sans prétendre à un prix ou stock vérifié. Fiches réelles uniquement si autorisations et accès gratuit vérifiés; affiliation transparente. Aucun scraping non autorisé.
 
-## 6. Validation
-Tests utilisateurs 10–20 personnes, mesurer activation et conversion, corriger anomalies importantes. Finaliser conformité, mentions, CGV, confidentialité, affiliation, confirmation d’achat et gestion des échecs d’envoi. Lancement uniquement après accord et régularisation administrative.
+## 6. Univers connectés
+Tenues et bijoux/maquillage assortis, looks complets femme/homme, relooking décoratif à partir des éléments existants et budget, préférences.
 
-## Critères
-Chaque étape testée sur branche de développement; ne pas confondre fichier référencé et modèle distinct opérationnel. Aucun engagement marchand ou service payant sans accord. Les objectifs de catalogue, prix et quotas sont des hypothèses de travail à valider.
+## 7. Expérience
+Identité cohérente, navigation simple, interactions ludiques sans effet enfantin ou prototype, fluidité, responsive téléphone/tablette/ordinateur, accessibilité, installation Android/iOS à vérifier.
 
-## Extension mode masculine et mixte
-Prévoir un choix de styles vestimentaires femme, homme et mixte sans imposer le genre de la personne. Objectifs indicatifs révisés : 60 modèles femme, 60 homme, 25 décoration, 15 maquillage, 40 bijoux/accessoires (200 au total). Ajouter chemises, polos, chinos, bermudas, blazers, bombers, derbies, ceintures et montres; associations et shopping adaptés. Soumis aux vérifications de droits, coûts et faisabilité de l’audit préalable. Aucun changement du moteur d’harmonies.
+## 8. Offre et paiement
+Hypothèse trois analyses gratuites par compte, quotas serveur et protection abus, droits acquis conservés, premium 14,90 EUR envisagé, offre claire. Tests paiement/refus/annulation/remboursement, confirmations et reprises sur erreur, emails français. Aucun paiement réel avant autorisation.
+
+## 9. Inspirations
+Sauvegardes privées, téléchargement, avant/après, comparaison de deux inspirations, partage Instagram/Pinterest, signature discrète, droits et confidentialité.
+
+## 10. Acquisition
+Pages publiques utiles et SEO, Instagram/Pinterest sans visage, démonstrations convaincantes, micro-influenceurs, mesure visites/inscriptions/analyses/conversions avec consentement. Pas de publicité payante au lancement.
+
+## 11. Sécurité et conformité
+Sessions, isolation comptes, premium côté serveur, accès images/sauvegardes, alertes Supabase, mentions légales/CGV/confidentialité, rétractation, suppression de compte, obligations administratives et commerciales.
+
+## 12. Validation
+Photos réelles quatre univers, diversité/cohérence, shopping, parcours gratuit/premium, 10–20 testeurs extérieurs, corrections importantes, coûts/stabilité, accord explicite avant production.
+
+## Hors périmètre
+Animaux, valise intelligente, essayage virtuel, comparateur automatique de prix, publicité payante : reportés. Catalogues payants exclus au lancement; réseau social et marketplace exclus.
+
+## Pilotage
+Branche release/commercial-v1 et site test uniquement. Version publique intacte. Budget supplémentaire visé 0 EUR; aucun engagement financier sans accord. Objectif long terme 2000 EUR nets/mois, non garanti. Utiliser les outils connectés selon besoins (GitHub, Cloudflare, Supabase, Stripe, Brevo, PostHog, Lovable, MagicPath, Canva). Limiter les interventions manuelles de la propriétaire. Continuer les tâches indépendantes si blocage, signaler limites et preuves, évaluer comme client payant, éviter perfectionnisme. Aucun lancement avant accord et régularisation administrative. Les futurs développements doivent autant que possible être financés par les revenus du produit.
