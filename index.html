@@ -90,6 +90,7 @@ small{color:#75675e}
 <small>Ta photo reste sur ton appareil. Modèles générés par IA. Couleurs approximatives.</small>
 <p><small>Version 0.9</small></p>
 </section><footer class="site-footer">Studio Inspiration · Version de validation</footer></main>
+<script src="./color-core.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const items={
@@ -375,24 +376,8 @@ try{
 const s=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight));
 canvas.width=Math.max(1,Math.round(img.naturalWidth*s));canvas.height=Math.max(1,Math.round(img.naturalHeight*s));
 ctx.drawImage(img,0,0,canvas.width,canvas.height);
-const d=ctx.getImageData(0,0,canvas.width,canvas.height).data,counts={};
-for(let i=0;i<d.length;i+=16){
-if(d[i+3]<128)continue;
-if(Math.min(d[i],d[i+1],d[i+2])>245)continue;
-const h=hex([d[i],d[i+1],d[i+2]].map(v=>Math.round(v/32)*32));
-if(h==='#ffffff')continue;
-let weight=1;
-if(['beaute','bijoux'].includes($('universe').value)){
-const min=Math.min(d[i],d[i+1],d[i+2]),max=Math.max(d[i],d[i+1],d[i+2]),chroma=max-min;
-weight=min>215&&chroma<45?.08:max<50&&chroma<20?.1:(1+chroma/24)**2;
-}
-counts[h]=(counts[h]||0)+weight;
-}
-const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]),top=[];
-for(const entry of ranked){
-if(top.every(([h])=>Math.hypot(...rgb(h).map((v,j)=>v-rgb(entry[0])[j]))>=45))top.push(entry);
-if(top.length===5)break;
-}
+const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+const top=StudioColors.extract(d,canvas.width,canvas.height).map(h=>[h]);
 $('colors').replaceChildren();top.forEach(([h])=>$('colors').append(swatch(h,true)));
 img.hidden=false;$('results').hidden=false;
 show(top.length?top[0][0]:'#ffffff');
