@@ -15,4 +15,4 @@ jobs:
       - run: node tests/color-core.test.mjs
       - run: node tests/harmony-core.test.mjs
       - run: node tests/analytics.test.mjs
-          node tests/catalog-core.test.mjs
+      - run: node tests/catalog-core.test.mjs
