@@ -254,7 +254,10 @@ let current=null,url;
 function swatch(h,click){
 const e=document.createElement('div');
 e.className='swatch';
-e.innerHTML='<div class="chip" style="background:'+h+'"></div><p>'+name(h)+'</p><small>'+h+'</small>';
+const chip=document.createElement('div');chip.className='chip';chip.style.backgroundColor=h;
+const label=document.createElement('p');label.textContent=name(h);
+const code=document.createElement('small');code.textContent=h;
+e.append(chip,label,code);
 if(click)e.onclick=()=>show(h);
 return e;
 }
@@ -278,8 +281,11 @@ return [p,'Haut / Pull',bottom,shoes];
 const downloadUrls=new Set();
 let analysisRequest=0;
 async function show(h){
+if(typeof h!=='string'||!/^#[0-9a-f]{6}$/i.test(h))return false;
 current=h;
-$('selected').innerHTML='<div class="sample" style="background:'+h+'"></div><strong>'+name(h)+' — '+h+'</strong>';
+const sample=document.createElement('div');sample.className='sample';sample.style.backgroundColor=h;
+const label=document.createElement('strong');label.textContent=name(h)+' — '+h;
+$('selected').replaceChildren(sample,label);
 const request=++analysisRequest;
 const harmonyArea=$('harmonies');
 harmonyArea.style.minHeight=Math.ceil(harmonyArea.getBoundingClientRect().height)+'px';
@@ -288,7 +294,13 @@ const notice=document.createElement('p');notice.dataset.analysisNotice='true';no
 harmonyArea.setAttribute('aria-busy','true');
 
 let palettes;
-try{({palettes}=await window.studioAnalyze(h,$('universe').value,rotationTenues.map(v=>v%3)));}catch(e){if(request===analysisRequest){harmonyArea.textContent='Analyse indisponible. Vérifie ta connexion et ton accès.';harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');}return false;}
+try{
+ ({palettes}=await window.studioAnalyze(h,$('universe').value,rotationTenues.map(v=>v%3)));
+ if(!Array.isArray(palettes)||palettes.length!==3||!palettes.every(entry=>
+  Array.isArray(entry)&&typeof entry[0]==='string'&&Array.isArray(entry[1])&&entry[1].length===4&&
+  entry[1].every(color=>typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color))
+ ))throw new Error('invalid_palettes');
+}catch(e){if(request===analysisRequest){harmonyArea.textContent='Analyse indisponible. Vérifie ta connexion et ton accès.';harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');}return false;}
 if(request!==analysisRequest||current!==h)return false;
 const own=document.querySelector('input[name="display"]:checked').value==='photo';
 for(const prepared of downloadUrls)URL.revokeObjectURL(prepared);downloadUrls.clear();
