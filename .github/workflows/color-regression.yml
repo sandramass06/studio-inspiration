@@ -16,3 +16,5 @@ jobs:
       - run: node tests/harmony-core.test.mjs
       - run: node tests/analytics.test.mjs
       - run: node tests/catalog-core.test.mjs
+      - run: node tests/recommendation-core.test.mjs
+      - run: node tests/personalization-core.test.mjs
