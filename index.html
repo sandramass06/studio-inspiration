@@ -697,7 +697,7 @@ const universe=$('universe').value;const title=box.querySelector('strong')?.text
     el.style.objectFit='contain';
   });
 },
-      ignoreElements:el=>el.tagName==='BUTTON'||el.classList.contains('prepared-download')||el.classList.contains('download-status')
+      ignoreElements:el=>el.tagName==='BUTTON'||el.classList.contains('prepared-download')||el.classList.contains('download-status')||el.classList.contains('studio-shopping')
     });
     const image=document.createElement('canvas');
     image.width=canvas.width;
@@ -800,6 +800,36 @@ roles=function(style){
  if(p==='Chaussures')return [p,top,bottom,bag];
  return [p,top,bottom,shoe];
 };
+</script>
+<script>
+/* Shopping preview: test origin only, no merchant catalogue or price claims. */
+if(location.origin==='https://studio-inspiration-test.pages.dev'){
+ const shoppingModule=import('./recommendation-core.mjs').catch(()=>null);
+ const showBeforeShopping=show;
+ show=async function(h){
+  const result=await showBeforeShopping(h);
+  if(result===false)return false;
+  const request=analysisRequest;
+  const module=await shoppingModule;
+  if(!module||request!==analysisRequest||current!==h)return result;
+  document.querySelectorAll('#harmonies .harmony').forEach(box=>{
+   if(box.querySelector('.studio-shopping'))return;
+   const entries=Array.from(box.querySelectorAll('.advice > div')).map(line=>line.textContent.trim()).filter(line=>!line.startsWith('Ton élément')&&line.includes(' : '));
+   const details=document.createElement('details');details.className='studio-shopping';details.style.cssText='margin:12px 0;padding:12px;border:1px solid #e6ded5;border-radius:12px;';
+   const summary=document.createElement('summary');summary.textContent='Rechercher des articles similaires';details.append(summary);
+   const note=document.createElement('p');note.textContent='Recherches externes : les produits, prix et disponibilités ne sont pas vérifiés.';details.append(note);
+   const seen=new Set();
+   for(const entry of entries){
+    const split=entry.lastIndexOf(' : ');const category=entry.slice(0,split),color=entry.slice(split+3);
+    const search=module.shoppingSearch({category,color});
+    if(!search||seen.has(search.query))continue;seen.add(search.query);
+    const link=document.createElement('a');link.href=search.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=search.query+' — rechercher';link.style.cssText='display:block;padding:8px 0;color:#51463b;text-decoration:underline;';details.append(link);
+   }
+   if(seen.size)box.append(details);
+  });
+  return result;
+ };
+}
 </script>
 <script type="module" src="./analytics.js"></script><script type="module" src="./account.js?v=universe-navigation6"></script></body>
 </html>
