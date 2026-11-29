@@ -7,3 +7,6 @@ assert.equal(fixture([240,240,240],[240,240,240])[0],'#f0f0f0');
 assert.equal(extract(new Uint8ClampedArray(400),10,10).length,0);
 assert.ok(dist(lab(224,212,197),lab(225,213,198))<2);
 console.log('7 color extraction checks passed');
+
+for(const [h,n] of [['#e0c0c0','rose poudré'],['#c0c0a0','kaki clair'],['#e0e0e0','gris clair'],['#a08060','marron clair'],['#e0d4c5','beige chaud']])assert.equal(globalThis.StudioColors.name(h),n);
+console.log('5 naming checks passed');
