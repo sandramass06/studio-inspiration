@@ -633,9 +633,10 @@ show=async function(h){
     bouton.className='autre-tenue';
     bouton.textContent=$('universe').value==='mode'?'Voir une autre tenue':'Voir une autre harmonie';
     bouton.style.cssText='display:block;width:100%;margin-top:16px;padding:14px;border:1px solid #c9b9a5;border-radius:12px;background:#f1e9df;color:#51463b;cursor:pointer;';
-    bouton.onclick=function(){
-      choixTenue[i]=1-choixTenue[i];
-      show(h);
+    bouton.onclick=async function(){
+      if($('harmonies').getAttribute('aria-busy')==='true')return;
+      rotationTenues[i]=(rotationTenues[i]+1)%3;
+      await show(h);
     };
     box.appendChild(bouton);
   });
@@ -663,16 +664,7 @@ roles=function(style){
     return choix[(Math.max(0,choix.indexOf(article))+tour)%choix.length];
   });
 };
-const showRotation=show;
-show=async function(h){
-  if(await showRotation(h)===false)return false;
-  document.querySelectorAll('.autre-tenue').forEach((bouton,i)=>{
-    bouton.onclick=function(){
-      rotationTenues[i]++;
-      show(h);
-    };
-  });
-};
+
 </script>
 <script>
 async function enregistrerTenue(box,i,cloud=false){
