@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {validateModel,eligibleModels} from '../catalog-core.mjs';
+const m={id:'test-model',universe:'mode',category:'haut',audience:'homme',styles:['chic'],seasons:['hiver'],occasions:['travail'],asset:'assets/models/test-model.webp',status:'approved',provenance:{source:'fixture',date:'2026-11-29',evidence:'fixture only',commercial:true,modification:true,export:true,thirdPartyReviewed:true}};
+assert.equal(validateModel(m).length,0);
+assert.equal(eligibleModels([m],{audience:'homme',style:'chic'}).length,1);
+assert.equal(eligibleModels([m],{audience:'femme'}).length,0);
+assert.equal(eligibleModels([m],{season:'ete'}).length,0);
+assert.equal(eligibleModels([{...m,status:'draft'}]).length,0);
+assert.equal(eligibleModels([{...m,provenance:{...m.provenance,export:false}}]).length,0);
+assert.equal(eligibleModels([{...m,asset:'https://example.com/a.png'}]).length,0);
+assert.equal(eligibleModels([m,m]).length,0);
+assert.equal(eligibleModels([null]).length,0);
+assert.equal(eligibleModels([{...m,audience:'mixte'}],{audience:'femme'}).length,1);
