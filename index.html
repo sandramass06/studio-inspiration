@@ -927,7 +927,7 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
      controls.push({input,entry});
      input.addEventListener('change',()=>{
       if(input.checked){kept.add(entry.item.id);entry.check.checked=false;}else kept.delete(entry.item.id);
-      entry.check.disabled=input.checked;entry.link.parentElement.hidden=input.checked;
+      entry.check.disabled=input.checked;entry.link.parentElement.style.display=input.checked?'none':'flex';
       decorStatus.textContent=kept.size+' élément(s) supplémentaire(s) conservé(s). Ton élément de départ est toujours conservé.';
       update();
      });
@@ -935,6 +935,14 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
     const decorStatus=document.createElement('p');decorStatus.setAttribute('role','status');decorStatus.textContent='Ton élément de départ est toujours conservé.';decor.append(decorStatus);
     details.insertBefore(decor,criteria);
    }
+   const copy=document.createElement('button');copy.type='button';copy.textContent='Copier ma liste shopping';copy.style.cssText='display:block;width:100%;margin-top:12px;padding:10px;';
+   copy.onclick=async()=>{
+    const remaining=links.filter(e=>!e.check.disabled&&!e.check.checked);
+    const pref=budget.value===''?null:personalization.budgetPreference(0,budget.valueAsNumber);
+    const text=['Ma liste shopping — Studio Inspiration',...(pref?['Budget souhaité : '+pref.max+' €']:[]),...remaining.map(e=>e.item.category+' — '+e.item.colorName+' : '+e.link.href),'Prix et disponibilités non vérifiés.'].join('\n');
+    try{await navigator.clipboard.writeText(text);copy.textContent='Liste copiée';}catch{copy.textContent='Copie indisponible sur cet appareil';}
+   };
+   details.append(copy);
    budget.addEventListener('input',update);update();
    box.append(details);
 
