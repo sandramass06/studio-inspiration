@@ -316,8 +316,10 @@ $('selected').innerHTML='<div class="sample" style="background:'+h+'"></div><str
 const request=++analysisRequest;
 const harmonyArea=$('harmonies');
 harmonyArea.style.minHeight=Math.ceil(harmonyArea.getBoundingClientRect().height)+'px';
+const previousNotice=harmonyArea.querySelector('[data-analysis-notice]');if(previousNotice)previousNotice.remove();
+const notice=document.createElement('p');notice.dataset.analysisNotice='true';notice.setAttribute('role','status');notice.textContent='Actualisation des harmonies…';harmonyArea.prepend(notice);
 harmonyArea.setAttribute('aria-busy','true');
-$('harmonies').textContent='Analyse sécurisée en cours…';
+
 let palettes;
 try{({palettes}=await window.studioAnalyze(h,$('universe').value,rotationTenues.map(v=>v%3)));}catch(e){if(request===analysisRequest){harmonyArea.textContent='Analyse indisponible. Vérifie ta connexion et ton accès.';harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');}return false;}
 if(request!==analysisRequest||current!==h)return false;
