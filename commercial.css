@@ -25,3 +25,26 @@ main{max-width:1240px;padding:0 clamp(16px,4vw,48px)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .editorial img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center}.universe-card{display:flex;flex-direction:column}.universe-card p{flex:1}.universe-card a{margin-top:auto;padding-top:10px}.universe-card .editorial{flex-shrink:0;background:#e9dfd2}.universe-card:nth-child(2) .editorial img{object-position:50% 55%}.universe-card:nth-child(3) .editorial img{object-position:50% 45%}.universe-card:nth-child(4) .editorial img{object-position:50% 50%}#atelier h2{font-family:Georgia,serif;font-weight:400}#atelier .harmony{border-color:var(--line);background:#fff}#atelier .visual{background:#f8f4ef}#atelier .choice,#atelier .advice,#atelier .selected{background:#f1e9df}
+
+.studio-shopping {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #e6ded5;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.studio-shopping select, .studio-shopping button {
+  max-width: 100%;
+  min-height: 44px;
+}
+.studio-shopping input[type="checkbox"] {
+  flex: 0 0 auto;
+}
+.studio-kept .holder {
+  outline: 2px solid #756653;
+  outline-offset: -2px;
+}
+.studio-kept small {
+  font-weight: 700;
+}

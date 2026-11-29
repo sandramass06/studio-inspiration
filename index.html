@@ -309,6 +309,7 @@ const visual=document.createElement('div');visual.className='visual';
 const advice=document.createElement('div');advice.className='advice';
 roles(style).forEach((n,i)=>{
 const item=document.createElement('div');
+item.dataset.slot=String(advice.children.length);
 const holder=document.createElement('div');holder.className='holder';
 const label=document.createElement('div');label.textContent=n;
 item.append(holder,label);visual.append(item);
@@ -316,7 +317,7 @@ if(i===0&&own&&url){
 const img=document.createElement('img');img.src=url;holder.append(img);
 const tag=document.createElement('small');tag.textContent='Ta photo';item.append(tag);
 }else drawPhoto(n,list[i],holder);
-const line=document.createElement('div');line.textContent=(i===0?'Ton élément — ':'')+n+' : '+name(list[i]);advice.append(line);
+const line=document.createElement('div');line.dataset.color=list[i];line.textContent=(i===0?'Ton élément — ':'')+n+' : '+name(list[i]);advice.append(line);
 });
 box.append(head,row,visual,advice);$('harmonies').append(box);
 });
@@ -452,6 +453,7 @@ const palette=JSON.parse(box.dataset.palette||'[]');
 if(!visual||!advice||!palette[1])return;
 const c=palette[1];
 const item=document.createElement('div');
+item.dataset.slot=String(advice.children.length);
 const holder=document.createElement('div');
 holder.className='holder';
 const label=document.createElement('div');
@@ -460,7 +462,7 @@ item.append(holder,label);
 visual.append(item);
 drawPhoto('Chemisier',c,holder);
 const line=document.createElement('div');
-line.textContent='Chemisier : '+name(c);
+line.dataset.color=c;line.textContent='Chemisier : '+name(c);
 advice.append(line);
 });
 };
@@ -506,6 +508,7 @@ const chip=chips.find(e=>name(hex(e.style.backgroundColor.match(/\d+/g).slice(0,
 if(chip)c=hex(chip.style.backgroundColor.match(/\d+/g).slice(0,3).map(Number));
   }
 const item=document.createElement('div');
+item.dataset.slot=String(advice.children.length);
 const holder=document.createElement('div');
 holder.className='holder';
 const label=document.createElement('div');
@@ -514,7 +517,7 @@ item.append(holder,label);
 visual.append(item);
 drawPhoto(n,c,holder);
 const line=document.createElement('div');
-line.textContent=n+' : '+name(c);
+line.dataset.color=c;line.textContent=n+' : '+name(c);
 advice.append(line);
 });
 });
@@ -679,6 +682,8 @@ const universe=$('universe').value;const title=box.querySelector('strong')?.text
       await new Promise((resolve,reject)=>{
         const s=document.createElement('script');
         s.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        s.integrity='sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';
+        s.crossOrigin='anonymous';
         s.onload=resolve;
         s.onerror=reject;
         document.head.appendChild(s);
@@ -803,7 +808,7 @@ roles=function(style){
 </script>
 <script>
 /* Shopping preview: test origin only, no merchant catalogue or price claims. */
-if(location.origin==='https://studio-inspiration-test.pages.dev'){
+if(location.origin==='https://studio-inspiration-test.pages.dev'||['localhost','127.0.0.1'].includes(location.hostname)){
  const shoppingModule=Promise.all([import('./recommendation-core.mjs'),import('./personalization-core.mjs'),import('./look-core.mjs')]).catch(()=>null);
  const showBeforeShopping=show;
  show=async function(h){
@@ -812,16 +817,23 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
   const result=await pending;
   if(result===false)return false;
   const modules=await shoppingModule;
-  if(!modules||request!==analysisRequest||current!==h)return result;
+  if(request!==analysisRequest||current!==h)return result;
+  if(!modules){
+   const notice=document.createElement('p');notice.textContent='Recherches shopping indisponibles. Réessaie en actualisant la page.';
+   $('harmonies').prepend(notice);return result;
+  }
   const [module,personalization,look]=modules;
   document.querySelectorAll('#harmonies .harmony').forEach(box=>{
    if(box.querySelector('.studio-shopping'))return;
-   const entries=Array.from(box.querySelectorAll('.advice > div')).map(line=>line.textContent.trim()).filter(line=>!line.startsWith('Ton élément')&&line.includes(' : '));
-   const details=document.createElement('details');details.className='studio-shopping';details.style.cssText='margin:12px 0;padding:12px;border:1px solid #e6ded5;border-radius:12px;';
+   const entries=Array.from(box.querySelectorAll('.advice > div')).slice(1);
+   const details=document.createElement('details');details.className='studio-shopping';
    const summary=document.createElement('summary');summary.textContent='Rechercher des articles similaires';details.append(summary);
    const note=document.createElement('p');note.textContent='Recherches externes : les produits, prix et disponibilités ne sont pas vérifiés.';details.append(note);
-   const items=entries.map(entry=>{const split=entry.lastIndexOf(' : ');return {id:entry,category:entry.slice(0,split),colorName:entry.slice(split+3)};});
-   const list=look.shoppingList(items).map(item=>({...item,colorName:items.find(x=>x.id===item.id)?.colorName}));
+   const items=entries.map((line,index)=>{
+    const id=String(index+1);
+    return {id,category:line.textContent.split(' : ')[0],colorName:name(line.dataset.color),color:line.dataset.color,line,tile:box.querySelector('.visual > [data-slot="'+id+'"]')};
+   });
+   const list=look.shoppingList(items).map(item=>({...items[Number(item.id)-1],search:item.search}));
    if(!list.length)return;
    const budgetLabel=document.createElement('label');budgetLabel.textContent='Budget total souhaité (€), facultatif';
    const budget=document.createElement('input');budget.type='number';budget.min='0';budget.step='1';budget.placeholder='Ex. 100';budget.style.cssText='display:block;width:100%;box-sizing:border-box;margin:6px 0;';
@@ -829,17 +841,19 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
    const status=document.createElement('p');status.setAttribute('role','status');details.append(status);
    const criteria=document.createElement('fieldset');criteria.style.cssText='border:0;padding:0;margin:12px 0;min-width:0;';
    const legend=document.createElement('legend');legend.textContent='Affiner les recherches shopping';criteria.append(legend);
-   const options=$('universe').value==='deco'?[['Style',['Moderne','Scandinave','Bohème','Classique']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Réception','Fêtes']]]:[['Style',['Casual','Chic','Classique','Bohème','Minimaliste']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Travail','Soirée','Cérémonie','Vacances']]];
+   const options=$('universe').value==='deco'?[['Style',['Moderne','Scandinave','Bohème','Classique']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Réception','Fêtes']],['Matière',['Bois','Lin','Velours','Métal']]]:[['Style',['Casual','Chic','Classique','Bohème','Minimaliste']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Travail','Soirée','Cérémonie','Vacances']],...($('universe').value==='mode'?[['Coupe',['Droite','Ajustée','Ample']]]:[])];
    const selects=options.map(([title,values])=>{
     const label=document.createElement('label');label.textContent=title;label.style.cssText='display:block;margin:8px 0;';
-    const select=document.createElement('select');select.style.cssText='display:block;width:100%;';select.append(new Option('Sans préférence',''));
+    const select=document.createElement('select');select.style.cssText='display:block;width:100%;';select.setAttribute('aria-label',title);select.append(new Option('Sans préférence',''));
     values.forEach(v=>select.append(new Option(v,v)));label.append(select);criteria.append(label);return select;
    });
    details.append(criteria);
    const rows=[];
    const links=[];
+   const copyStatus=document.createElement('p');copyStatus.setAttribute('role','status');
    const refine=()=>{
-    const style=selects.map(s=>s.value).filter(Boolean).join(' ');
+    copyStatus.textContent='';
+    const style=selects.map(select=>select.value).filter(Boolean).join(' ');
     links.forEach(({link,item,check})=>{
      const search=module.shoppingSearch({category:item.category,color:item.colorName,style});
      if(search){link.href=search.url;link.textContent=search.query+' — rechercher';check.setAttribute('aria-label','Cocher '+search.query);}
@@ -847,9 +861,10 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
    };
    selects.forEach(select=>select.addEventListener('change',refine));
    const update=()=>{
+    copyStatus.textContent='';
     const checked=rows.filter(r=>r.checked&&!r.disabled).length;
-    const pref=budget.value===''?null:personalization.budgetPreference(0,budget.valueAsNumber);
-    status.textContent=checked+' / '+rows.filter(r=>!r.disabled).length+' articles cochés. '+(pref?'Budget souhaité : '+pref.max+' € (prix non vérifiés).':budget.value!==''?'Budget invalide.':'Aucun budget défini.');
+    const pref=budget.validity.valid?personalization.budgetPreference(0,budget.valueAsNumber):null;
+    status.textContent=checked+' / '+rows.filter(r=>!r.disabled).length+' articles cochés. '+(pref?'Budget souhaité : '+pref.max+' € (prix non vérifiés).':(budget.value!==''||budget.validity.badInput)?'Budget invalide.':'Aucun budget défini.');
    };
    for(const item of list){
     const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;';
@@ -862,72 +877,77 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
     const families=[['Chemisier','Haut / Pull','T-shirt','Debardeur','Gilet / Cardigan'],['Pantalon / Jean','Jean droit','Jupe'],['Escarpins','Mocassins','Bottines','Ballerines','Baskets'],['Sac','Petit sac','Sac bandoulière','Sac souple'],['Blazer','Trench','Veste']];
     const canonical=n=>Object.keys(modelNames).find(k=>modelNames[k]===n)||n;
     const display=n=>modelNames[n]||n;
-    const advice=Array.from(box.querySelectorAll('.advice > div'));
     const visuals=Array.from(box.querySelectorAll('.visual > div'));
+    let replacing=false;
     for(const entry of links){
      const item=entry.item;
-     const line=advice.find(e=>e.textContent.trim()===item.id);
-     const tile=visuals.find((e,i)=>i>0&&e.children[1]?.textContent.trim()===item.category);
+     const {line,tile,color}=item;
      const family=families.find(f=>f.includes(canonical(item.category)));
-     const palette=JSON.parse(box.dataset.palette||'[]');
-     const matches=[...new Set(palette)].filter(c=>name(c)===item.colorName);
-     if(!line||!tile||!family||matches.length!==1)continue;
+     if(!tile||!family||!color||family.filter(n=>ids[n]).length<2)continue;
      const button=document.createElement('button');button.type='button';button.textContent='Changer ce modèle';button.style.cssText='margin:4px 0;padding:6px;font-size:12px;';
      button.onclick=async()=>{
-      if(box.closest('[aria-busy="true"]'))return;
+      if(replacing||box.closest('[aria-busy="true"]'))return;
       const old=canonical(item.category);
       const used=new Set(visuals.map(e=>canonical(e.children[1]?.textContent.trim())));
-      const alternatives=family.filter(n=>n!==old&&ids[n]&&!used.has(n));
+      const alternatives=family.slice(family.indexOf(old)+1).concat(family).filter(n=>ids[n]&&!used.has(n));
       if(!alternatives.length){button.textContent='Aucun autre modèle disponible';return;}
       const next=alternatives[0],holder=tile.firstElementChild,staging=document.createElement('div');
-      const activeRequest=analysisRequest;button.disabled=true;
+      const activeRequest=analysisRequest;replacing=true;button.disabled=true;
       try{
-       await drawPhoto(next,matches[0],staging);
+       await drawPhoto(next,color,staging);
        const canvas=staging.querySelector('canvas');
-       if(!canvas||activeRequest!==analysisRequest||!box.isConnected)return;
+       if(activeRequest!==analysisRequest||!box.isConnected)return;
+       if(!canvas){button.textContent='Modèle indisponible, réessayer';return;}
        holder.replaceChildren(canvas);tile.children[1].textContent=display(next);
        line.textContent=display(next)+' : '+item.colorName;
-       item.category=display(next);item.id=line.textContent;entry.check.checked=false;refine();update();
-      }finally{button.disabled=false;}
+       item.category=display(next);entry.check.checked=false;button.textContent='Changer ce modèle';refine();update();
+      }finally{replacing=false;button.disabled=false;}
      };
      entry.link.parentElement.append(button);
     }
    }
-   if($('universe').value==='mode'){
-    const palette=JSON.parse(box.dataset.palette||'[]');
-    const accent=palette[2]||palette[1];
-    const neutral=palette[1];
-    const extra=document.createElement('details');extra.className='studio-shopping';extra.style.cssText='margin:12px 0;padding:12px;border:1px solid #e6ded5;border-radius:12px;';
-    const heading=document.createElement('summary');heading.textContent='Compléter mon look';extra.append(heading);
-    const note=document.createElement('p');note.textContent='Suggestions complémentaires facultatives, issues de cette palette.';extra.append(note);
-    const candidates=[['Rouge à lèvres','beaute',accent],['Vernis','beaute',neutral],['Bague','bijoux',accent]];
-    const base={id:'mode-reference',universe:'mode',category:'élément de référence',color:palette[0]};
-    const result=look.completeLook([base,...candidates.filter(([n,u,c])=>ids[n]&&c).map(([n,u,c])=>({id:n,universe:u,category:n,color:c}))],palette);
-    if(result){
-     const visual=document.createElement('div');visual.className='visual';
-     for(const item of result.items.filter(x=>x.universe!=='mode')){
-      const tile=document.createElement('div'),holder=document.createElement('div');holder.className='holder';
-      const label=document.createElement('div');label.textContent=item.category+' — '+name(item.color);
-      tile.append(holder,label);visual.append(tile);drawPhoto(item.category,item.color,holder);
+   const universe=$('universe').value;
+   if(universe!=='deco'){
+    const palette=JSON.parse(box.dataset.palette);
+    const base={id:'reference',universe,category:$('piece').value,color:palette[0]};
+    const candidates=[
+     {id:'mode',universe:'mode',category:'Veste',color:palette[1]},
+     {id:'lips',universe:'beaute',category:'Rouge à lèvres',color:palette[2]||palette[1]},
+     {id:'nails',universe:'beaute',category:'Vernis',color:palette[1]},
+     {id:'jewel',universe:'bijoux',category:'Bague',color:palette[2]||palette[1]}
+    ];
+    const result=look.completeLook([base,...candidates.filter(item=>item.universe!==universe)],palette);
+    if(result?.complete){
+     const extra=document.createElement('details');extra.className='studio-shopping';
+     const heading=document.createElement('summary');heading.textContent='Compléter mon look';extra.append(heading);
+     const suggestions=document.createElement('ul');
+     for(const item of result.items.slice(1)){
       const search=module.shoppingSearch({category:item.category,color:name(item.color)});
-      if(search){const link=document.createElement('a');link.href=search.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Rechercher';tile.append(link);}
+      const row=document.createElement('li');
+      const link=document.createElement('a');link.href=search.url;link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent=search.query+' — rechercher';row.append(link);suggestions.append(row);
      }
-     if(visual.children.length){extra.append(visual);box.append(extra);}
+     extra.append(suggestions);box.append(extra);
     }
    }
    if($('universe').value==='deco'){
     const decor=document.createElement('fieldset');decor.style.cssText='border:0;padding:0;margin:12px 0;';
     const legend=document.createElement('legend');legend.textContent='Je conserve les éléments que je possède';decor.append(legend);
     const kept=new Set();
-    const controls=[];
+
     for(const entry of links){
      const label=document.createElement('label');label.style.cssText='display:block;padding:5px 0;';
      const input=document.createElement('input');input.type='checkbox';
      label.append(input,document.createTextNode(' '+entry.item.category));decor.append(label);
-     controls.push({input,entry});
+
+     const badge=document.createElement('small');badge.textContent='À conserver';badge.hidden=true;
+     entry.item.line.append(' ',badge);
      input.addEventListener('change',()=>{
       if(input.checked){kept.add(entry.item.id);entry.check.checked=false;}else kept.delete(entry.item.id);
       entry.check.disabled=input.checked;entry.link.parentElement.style.display=input.checked?'none':'flex';
+      entry.item.tile?.classList.toggle('studio-kept',input.checked);
+      entry.item.line.classList.toggle('studio-kept',input.checked);
+      badge.hidden=!input.checked;
       decorStatus.textContent=kept.size+' élément(s) supplémentaire(s) conservé(s). Ton élément de départ est toujours conservé.';
       update();
      });
@@ -935,14 +955,14 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
     const decorStatus=document.createElement('p');decorStatus.setAttribute('role','status');decorStatus.textContent='Ton élément de départ est toujours conservé.';decor.append(decorStatus);
     details.insertBefore(decor,criteria);
    }
-   const copy=document.createElement('button');copy.type='button';copy.textContent='Copier ma liste shopping';copy.style.cssText='display:block;width:100%;margin-top:12px;padding:10px;';
+   const copy=document.createElement('button');copy.type='button';copy.textContent='Copier les articles restants';copy.style.cssText='display:block;width:100%;margin-top:12px;padding:10px;';
    copy.onclick=async()=>{
     const remaining=links.filter(e=>!e.check.disabled&&!e.check.checked);
-    const pref=budget.value===''?null:personalization.budgetPreference(0,budget.valueAsNumber);
+    const pref=budget.validity.valid?personalization.budgetPreference(0,budget.valueAsNumber):null;
     const text=['Ma liste shopping — Studio Inspiration',...(pref?['Budget souhaité : '+pref.max+' €']:[]),...remaining.map(e=>e.item.category+' — '+e.item.colorName+' : '+e.link.href),'Prix et disponibilités non vérifiés.'].join('\n');
-    try{await navigator.clipboard.writeText(text);copy.textContent='Liste copiée';}catch{copy.textContent='Copie indisponible sur cet appareil';}
+    try{await navigator.clipboard.writeText(text);copyStatus.textContent='Liste copiée.';}catch{copyStatus.textContent='Copie indisponible sur cet appareil.';}
    };
-   details.append(copy);
+   details.append(copy,copyStatus);
    budget.addEventListener('input',update);update();
    box.append(details);
 
