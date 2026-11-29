@@ -19,3 +19,4 @@ jobs:
       - run: node tests/recommendation-core.test.mjs
       - run: node tests/personalization-core.test.mjs
       - run: node tests/look-core.test.mjs
+      - run: node tests/decor-core.test.mjs
