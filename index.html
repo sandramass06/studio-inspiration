@@ -208,14 +208,19 @@ const [r,g,b]=rgb(h),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+mi
 if(max<45)return 'noir';
 if(min>235)return 'blanc';
 if(d<25)return l<100?'gris foncé':l<175?'gris moyen':'gris clair';
-if(d<55&&r>=g&&r>=b)return 'taupe';
+
 let hue=max===r?60*((g-b)/d%6):max===g?60*((b-r)/d+2):60*((r-g)/d+4);
 hue=(hue+360)%360;
+if(d<65){
+ if(hue<15||hue>=345)return l>=175?'rose poudré':l>=115?'vieux rose':'bordeaux grisé';
+ if(hue>=15&&hue<45)return l>=155?'beige chaud':l>=105?'marron clair':'marron foncé';
+ if(hue>=45&&hue<70)return l>=155?'kaki clair':l>=100?'kaki':'olive foncé';
+}
   if(d>=25){
 if(hue>=15&&hue<45){
 if(l<75)return 'chocolat';
 if(l<120)return 'marron';
-if(l>=155&&l<200&&d<100)return 'camel';
+if(l>=155&&l<200&&d<100)return d<=70?'beige chaud':'camel';
 if(l>=200&&d<90)return 'sable';
 }
 if(hue>=70&&hue<165){
