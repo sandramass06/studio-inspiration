@@ -821,13 +821,31 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
    const summary=document.createElement('summary');summary.textContent='Rechercher des articles similaires';details.append(summary);
    const note=document.createElement('p');note.textContent='Recherches externes : les produits, prix et disponibilités ne sont pas vérifiés.';details.append(note);
    const items=entries.map(entry=>{const split=entry.lastIndexOf(' : ');return {id:entry,category:entry.slice(0,split),colorName:entry.slice(split+3)};});
-   const list=look.shoppingList(items);
+   const list=look.shoppingList(items).map(item=>({...item,colorName:items.find(x=>x.id===item.id)?.colorName}));
    if(!list.length)return;
    const budgetLabel=document.createElement('label');budgetLabel.textContent='Budget total souhaité (€), facultatif';
    const budget=document.createElement('input');budget.type='number';budget.min='0';budget.step='1';budget.placeholder='Ex. 100';budget.style.cssText='display:block;width:100%;box-sizing:border-box;margin:6px 0;';
    budgetLabel.append(budget);details.append(budgetLabel);
    const status=document.createElement('p');status.setAttribute('role','status');details.append(status);
+   const criteria=document.createElement('fieldset');criteria.style.cssText='border:0;padding:0;margin:12px 0;min-width:0;';
+   const legend=document.createElement('legend');legend.textContent='Affiner les recherches shopping';criteria.append(legend);
+   const options=$('universe').value==='deco'?[['Style',['Moderne','Scandinave','Bohème','Classique']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Réception','Fêtes']]]:[['Style',['Casual','Chic','Classique','Bohème','Minimaliste']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Travail','Soirée','Cérémonie','Vacances']]];
+   const selects=options.map(([title,values])=>{
+    const label=document.createElement('label');label.textContent=title;label.style.cssText='display:block;margin:8px 0;';
+    const select=document.createElement('select');select.style.cssText='display:block;width:100%;';select.append(new Option('Sans préférence',''));
+    values.forEach(v=>select.append(new Option(v,v)));label.append(select);criteria.append(label);return select;
+   });
+   details.append(criteria);
    const rows=[];
+   const links=[];
+   const refine=()=>{
+    const style=selects.map(s=>s.value).filter(Boolean).join(' ');
+    links.forEach(({link,item,check})=>{
+     const search=module.shoppingSearch({category:item.category,color:item.colorName,style});
+     if(search){link.href=search.url;link.textContent=search.query+' — rechercher';check.setAttribute('aria-label','Cocher '+search.query);}
+    });
+   };
+   selects.forEach(select=>select.addEventListener('change',refine));
    const update=()=>{
     const checked=rows.filter(r=>r.checked).length;
     const pref=budget.value===''?null:personalization.budgetPreference(0,budget.valueAsNumber);
@@ -837,7 +855,7 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
     const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;';
     const check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label','Cocher '+item.search.query);check.addEventListener('change',update);rows.push(check);
     const link=document.createElement('a');link.href=item.search.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.search.query+' — rechercher';link.style.cssText='color:#51463b;text-decoration:underline;';
-    row.append(check,link);details.append(row);
+    links.push({link,item,check});row.append(check,link);details.append(row);
    }
    budget.addEventListener('input',update);update();
    box.append(details);
