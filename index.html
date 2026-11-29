@@ -122,7 +122,7 @@ const pink=clamp((r-g-8)/16)*clamp((b-g+30)/15);
 const pigment=clamp((r-g-10)/18)*clamp((b-g+25)/12);
 const blue=clamp((b-r-4)/18);
 const teal=clamp((g-r-5)/18);
-const tan=clamp((r-b-25)/25)*clamp((245-r)/25);
+const tan=clamp((r-b-25)/25)*clamp((252-r)/8);
 const inside=(l,t,rr,bb)=>x>=l&&x<=rr&&y>=t&&y<=bb?1:0;
 switch(n){
 case 'Mur':return pink*inside(0,0,1,.86);
@@ -179,7 +179,7 @@ c.height=Math.max(1,Math.round(img.height*s));
 const x=c.getContext('2d');
 x.drawImage(img,0,0,c.width,c.height);
 const d=x.getImageData(0,0,c.width,c.height);
-if(localPhotos[n]){let sum=0,weight=0;for(let i=0;i<d.data.length;i+=4){const p=i/4,R=d.data[i],G=d.data[i+1],B=d.data[i+2];const m=localMask(n,R,G,B,(p%c.width)/c.width,Math.floor(p/c.width)/c.height);sum+=m*(.2126*R+.7152*G+.0722*B);weight+=m;}return {data:d,mean:weight?sum/weight:160};}
+if(localPhotos[n]){let sum=0,weight=0;const mask=new Float32Array(c.width*c.height);for(let i=0;i<d.data.length;i+=4){const p=i/4,R=d.data[i],G=d.data[i+1],B=d.data[i+2];const m=localMask(n,R,G,B,(p%c.width)/c.width,Math.floor(p/c.width)/c.height);mask[p]=m;sum+=m*(.2126*R+.7152*G+.0722*B);weight+=m;}return {data:d,mean:weight?sum/weight:160,mask};}
 let l=c.width,r=0,t=c.height,b=0,sum=0,count=0;
 for(let y=0;y<c.height;y++)for(let z=0;z<c.width;z++){
 const i=(y*c.width+z)*4;
@@ -235,6 +235,7 @@ if(hue<260)return 'bleu';
 if(hue<300)return 'violet';
 return 'rose';
 }
+const photoRenders=new Map();
 async function drawPhoto(n,h,holder){
 const msg=document.createElement('small');
 holder.append(msg);
@@ -242,16 +243,20 @@ if(!ids[n]){msg.textContent='Modèle photo à venir';return}
 msg.textContent='Chargement...';
 try{
 const a=await loadAsset(n),src=a.data;
+const key=n+'|'+h,cached=photoRenders.get(key);
+if(cached){const copy=document.createElement('canvas');copy.width=cached.width;copy.height=cached.height;copy.getContext('2d').drawImage(cached,0,0);msg.replaceWith(copy);return;}
 const c=document.createElement('canvas');
 c.width=src.width;c.height=src.height;
 const target=rgb(h),light=.2126*target[0]+.7152*target[1]+.0722*target[2];
+const centers=target.map(v=>v*(light>220?.94:1));
+const jewel=['Bague','Collier','Bracelet','Boucles d’oreilles'].includes(n),shirt=n==='Chemisier';
 const d=new ImageData(new Uint8ClampedArray(src.data),src.width,src.height);
 for(let i=0;i<d.data.length;i+=4){
 if(!src.data[i+3])continue;
 const r=src.data[i],g=src.data[i+1],b=src.data[i+2];
 const delta=.2126*r+.7152*g+.0722*b-a.mean;
 let mask=Math.max(0,Math.min(1,(253-Math.min(r,g,b))/20));
-if(localPhotos[n]){const p=i/4;mask=localMask(n,r,g,b,(p%src.width)/src.width,Math.floor(p/src.width)/src.height);}
+if(localPhotos[n])mask=a.mask[i/4];
 if(n==='Chemisier'&&a.mask)mask=a.mask[i/4];
 if(n==='Gilet / Cardigan'){
 // Warm knit only: leave the neutral backdrop and brown buttons unchanged.
@@ -260,15 +265,16 @@ if(Math.min(r,g,b)<130&&r-g>20&&g-b>10)mask=0;
 }
 if(n==='Canapé')mask=Math.max(0,Math.min(1,(b-r-5)/15));
 if((n==='Sac'||n==='Petit sac')&&Math.max(r,g,b)-Math.min(r,g,b)>25&&r>b+15)mask*=.15;
+const gain=jewel?(light<65?.22:.55):(shirt?(delta<0?.55:.20):(delta<0?(light<65?.35:.78):(light<65?.5:.4)));
 for(let j=0;j<3;j++){
-const center=target[j]*(light>220?.94:1);
-const jewel=['Bague','Collier','Bracelet','Boucles d’oreilles'].includes(n);
-const shirt=n==='Chemisier';
-const v=Math.max(0,Math.min(255,center+delta*(jewel?(light<65?.22:.55):(shirt?(delta<0?.55:.20):(delta<0?(light<65?.35:.78):(light<65?.5:.4))))));
+const v=Math.max(0,Math.min(255,centers[j]+delta*gain));
 d.data[i+j]=src.data[i+j]*(1-mask)+v*mask;
 }}
 c.getContext('2d').putImageData(d,0,0);
-msg.replaceWith(c);
+photoRenders.set(key,c);
+if(photoRenders.size>24)photoRenders.delete(photoRenders.keys().next().value);
+const copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;copy.getContext('2d').drawImage(c,0,0);
+msg.replaceWith(copy);
 }catch(e){msg.textContent='Image indisponible'}
 }
 function pieces(){
