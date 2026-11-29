@@ -118,27 +118,27 @@ const modeFiles=[{"name":"Cardigan.png"},{"name":"Bottines.png"},{"name":"Debard
 function getFiles(){return Promise.resolve(modeFiles);}
 function localMask(n,r,g,b,x,y){
 const clamp=v=>Math.max(0,Math.min(1,v));
-const pink=clamp((r-g-12)/25)*clamp((b-g+12)/18);
+const pink=clamp((r-g-8)/16)*clamp((b-g+30)/15);
 const pigment=clamp((r-g-10)/18)*clamp((b-g+25)/12);
 const blue=clamp((b-r-4)/18);
 const teal=clamp((g-r-5)/18);
-const tan=clamp((r-b-16)/30)*clamp((245-r)/25);
+const tan=clamp((r-b-25)/25)*clamp((245-r)/25);
 const inside=(l,t,rr,bb)=>x>=l&&x<=rr&&y>=t&&y<=bb?1:0;
 switch(n){
-case 'Mur':return pink*inside(0,0,1,.82);
+case 'Mur':return pink*inside(0,0,1,.86);
 case 'Fauteuil':return blue*inside(.04,.02,.96,.84);
-case 'Rideaux':return tan*inside(.09,.08,.92,.98);
-case 'Meuble':return tan*inside(.04,.13,.96,.76);
-case 'Coussins':return Math.max(pink,tan)*inside(.02,.03,.98,.88);
-case 'Tapis':return Math.max(teal,blue)*inside(.01,.03,.99,.87);
+case 'Rideaux':return tan*clamp((b-g+55)/20)*inside(.10,.025,.90,.975);
+case 'Meuble':return tan*inside(.055,.155,.945,.765)*(1-Math.max(inside(.478,.414,.498,.539),inside(.505,.414,.525,.539)));
+case 'Coussins':return Math.max(pink,tan)*inside(.02,.03,.98,.98);
+case 'Tapis':return Math.max(teal,blue)*inside(.005,.03,.995,.94);
 case 'Rouge à lèvres':return pigment*inside(.30,.01,.70,.32);
-case 'Fard à paupières':return Math.max(inside(.18,.36,.47,.58),inside(.53,.36,.81,.58),inside(.18,.64,.47,.86),inside(.53,.64,.81,.86))*clamp((Math.max(r,g,b)-30)/40);
+case 'Fard à paupières':return clamp((r-g-8)/12)*inside(.19,.32,.81,.86);
 case 'Blush':return pigment*inside(.12,.30,.88,.94);
-case 'Vernis':return pigment*inside(.22,.46,.78,.89);
-case 'Montre':return clamp((1-Math.hypot((x-.50)/.31,(y-.50)/.27))*12)*clamp((r-g-5)/12)*clamp((b-g+24)/18);
+case 'Vernis':return pigment*inside(.20,.44,.80,.89);
+case 'Montre':return clamp((1-Math.hypot((x-.50)/.31,(y-.50)/.27))*12)*clamp((r-g-12)/16)*clamp((b-g+24)/15);
 case 'Bague':case 'Collier':case 'Bracelet':case 'Boucles d’oreilles':{
 const region=n==='Bague'?inside(.25,.15,.77,.60):n==='Collier'?inside(.32,.55,.68,.96):n==='Bracelet'?inside(.02,.20,.98,.90):inside(.12,.48,.88,.94);
-return region*clamp((r-g-5)/12)*clamp((b-g+24)/18)*clamp((245-Math.min(r,g,b))/20);
+return region*clamp((r-g-12)/16)*clamp((b-g+24)/15)*clamp((245-Math.min(r,g,b))/20);
 }
 default:return 0;
 }}
@@ -167,7 +167,7 @@ return mask;
 function loadAsset(n){
 if(cache[n])return cache[n];
 cache[n]=(async()=>{
-const found=localPhotos[n]?{name:'studio-'+localPhotos[n]+'.png'}:n==='Canapé'?{name:'canape.svg'}:(await getFiles()).find(f=>f.name.includes(ids[n]));
+const found=localPhotos[n]?{name:'studio-'+localPhotos[n]+'.webp'}:n==='Canapé'?{name:'canape.svg'}:(await getFiles()).find(f=>f.name.includes(ids[n]));
 if(!found)throw Error();
 const img=await new Promise((ok,no)=>{
 const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=encodeURIComponent(found.name);
