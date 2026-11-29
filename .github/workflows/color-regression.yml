@@ -13,3 +13,4 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/color-core.test.mjs
+      - run: node tests/harmony-core.test.mjs
