@@ -1,20 +1,27 @@
 import {config} from './account-config.js';
 import {checkoutUrl} from './account-core.mjs';
+import {createQuotaClient} from './quota-client-core.mjs';
 const el=id=>document.getElementById(id), say=t=>el('account-message').textContent=t, diag=t=>el('auth-diagnostic').textContent=t;
 const form=el('account-form'), logout=el('account-logout'), buy=el('account-buy'), enter=el('account-enter'), atelier=el('atelier');
-const key='studio-inspiration-rest-session-v1';
 const inspirationDownloads=new Set();
 function clearInspirationDownloads(){for(const url of inspirationDownloads)URL.revokeObjectURL(url);inspirationDownloads.clear();}
 function inspirationDownloadUrl(encoded){const raw=atob(encoded.split(',')[1]);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));inspirationDownloads.add(url);return url;}
 let session=null, user=null, busy=false, selectedUniverse=null;
 const test=location.origin==='https://studio-inspiration-test.pages.dev';
+const quotaPreview=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('quota-preview')==='1';
+const key=quotaPreview?'studio-inspiration-local-quota-session':'studio-inspiration-rest-session-v1';
+const quotaStatus=document.createElement('p');quotaStatus.setAttribute('role','status');quotaStatus.hidden=true;
+document.getElementById('account-message').after(quotaStatus);
+let freeQuota=null;
+const quotaMessage=(remaining)=>'Analyses gratuites restantes : '+remaining+' sur 3.'+(remaining===0?' L’accès complet est nécessaire pour continuer.':'');
+
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(path,{method='GET',body,token}={}){
  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),10000);
  try{
- const response=await fetch(config.url+path,{method,headers:{apikey:config.anonKey,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:controller.signal,cache:'no-store'});
+ const response=await fetch((quotaPreview?location.origin+'/__studio_preview':config.url)+path,{method,headers:{apikey:quotaPreview?'local-preview':config.anonKey,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:controller.signal,cache:'no-store'});
  const data=await response.json().catch(()=>null);
- if(!response.ok){const e=new Error('request_failed');e.status=response.status;throw e;}return data;
+ if(!response.ok&&!(quotaPreview&&path.startsWith('/quota/')&&[409,429].includes(response.status))){const e=new Error('request_failed');e.status=response.status;throw e;}return data;
  }finally{clearTimeout(timer);}
 }
 function store(s){if(!s?.access_token||!s?.refresh_token)throw new Error('invalid_session');localStorage.setItem(key,JSON.stringify(s));session=s;}
@@ -34,7 +41,7 @@ async function validate(){
  catch(e){if([400,401,403].includes(e.status)){clear();return null;}throw e;}
  });
 }
-function hide(){clearInspirationDownloads();el("inspirations-open").hidden=true;el("inspirations").hidden=true;el("inspirations-list").replaceChildren();buy.hidden=true;enter.hidden=true;atelier.hidden=true;}
+function hide(){freeQuota=null;quotaStatus.hidden=true;clearInspirationDownloads();el("inspirations-open").hidden=true;el("inspirations").hidden=true;el("inspirations-list").replaceChildren();buy.hidden=true;enter.hidden=true;atelier.hidden=true;}
 function guest(message='Connecte-toi pour retrouver tes achats.'){hide();form.hidden=false;form.querySelector('button').disabled=false;logout.hidden=true;el('account-email-label').textContent='';say(message);diag('Session absente');}
 async function access(){
  hide();form.hidden=true;logout.hidden=false;el('account-email-label').textContent=user.email||'';
@@ -42,7 +49,19 @@ async function access(){
  const rows=await api('/rest/v1/entitlements?select=product&product=eq.studio-full&active=eq.true&user_id=eq.'+encodeURIComponent(user.id),{token:session.access_token});
  if(!Array.isArray(rows))throw new Error('invalid_access');
  if(rows.length){el("inspirations-open").hidden=false;enter.hidden=false;atelier.hidden=false;say('Accès complet retrouvé. Aucun nouvel achat nécessaire.');}
- else{buy.hidden=false;buy.disabled=!test;buy.textContent=test?'Acheter l’accès complet – 14,90 € (test)':'Achat bientôt disponible';say('Aucun achat actif retrouvé.');}
+ else if(quotaPreview&&user.email_confirmed_at){
+  const accountId=user.id;
+  const quota=createQuotaClient(async(action,body)=>{
+   const active=await validate();
+   if(active?.id!==accountId)throw new Error('auth');
+   return api('/quota/'+action,{method:body?'POST':'GET',body,token:session.access_token});
+  });
+  const remaining=await quota.status();
+  if(user?.id!==accountId)return;
+  freeQuota=quota;quotaStatus.hidden=false;quotaStatus.textContent=quotaMessage(remaining);
+  say('Ton compte est prêt à utiliser les analyses gratuites.');
+  enter.hidden=false;atelier.hidden=false;
+ }else{buy.hidden=false;buy.disabled=!test;buy.textContent=test?'Acheter l’accès complet – 14,90 € (test)':'Achat bientôt disponible';say('Aucun achat actif retrouvé.');}
  diag('Session vérifiée');
 }
 function failure(){hide();say('Connexion temporairement indisponible. Réessayez.');diag('Service indisponible');form.hidden=false;form.querySelector('button').disabled=false;}
@@ -76,7 +95,27 @@ async function start(){
 window.addEventListener('storage',e=>{if(e.key===key&&!busy){validate().then(u=>{user=u;return u?access():guest();}).catch(failure);}});
 start().catch(failure);
 
-window.studioAnalyze=async(h,universe,rotationTenues)=>{const u=await validate();if(!u)throw Error('auth');const result=await api('/functions/v1/studio-analysis',{method:'POST',body:{h,universe,rotationTenues},token:session.access_token});window.studioTrack?.('analysis_completed',universe);return result;};
+window.studioAnalyze=async(h,universe,rotationTenues)=>{
+ const u=await validate();if(!u)throw Error('auth');
+ const input={h,universe,rotationTenues};
+ if(freeQuota){
+  const quota=freeQuota;
+  const remaining=await quota.status();
+  if(quota!==freeQuota)throw Error('auth');
+  quotaStatus.textContent=quotaMessage(remaining);
+  const retry=quota.canRetry(input);
+  if(!remaining&&!retry)throw Error('quota_exhausted');
+  if(!retry&&!window.confirm('Cette action peut utiliser une de tes '+remaining+' analyses gratuites restantes. Continuer ?'))throw Error('quota_cancelled');
+  const outcome=await quota.analyze(input);
+  if(quota!==freeQuota)throw Error('auth');
+  if(outcome.kind==='pending')throw Error('quota_pending');
+  quotaStatus.textContent=quotaMessage(outcome.remaining);
+  if(outcome.kind==='exhausted')throw Error('quota_exhausted');
+  return outcome.result;
+ }
+ const result=await api('/functions/v1/studio-analysis',{method:'POST',body:input,token:session.access_token});
+ window.studioTrack?.('analysis_completed',universe);return result;
+};
 
 const library=el('inspirations'), list=el('inspirations-list'), message=el('inspirations-status'), filter=el('inspirations-filter');
 const libraryButton='display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border:1px solid #756653;border-radius:12px;font:inherit;cursor:pointer;';
