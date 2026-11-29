@@ -231,7 +231,7 @@ if(localPhotos[n]){const p=i/4;mask=localMask(n,r,g,b,(p%src.width)/src.width,Ma
 if(n==='Chemisier'){
 // The ivory fabric includes almost-white highlights; tint them fully while
 // keeping the neutral white backdrop outside the garment unchanged.
-mask=Math.max(0,Math.min(1,(255-Math.min(r,g,b))/4))*Math.max(0,Math.min(1,(r-b)/3));
+mask=Math.min(r,g,b)<248?Math.max(0,Math.min(1,(r-b-3)/3)):0;
 }
 if(n==='Gilet / Cardigan'){
 // Warm knit only: leave the neutral backdrop and brown buttons unchanged.
