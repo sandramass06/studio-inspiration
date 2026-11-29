@@ -314,9 +314,12 @@ async function show(h){
 current=h;
 $('selected').innerHTML='<div class="sample" style="background:'+h+'"></div><strong>'+name(h)+' — '+h+'</strong>';
 const request=++analysisRequest;
+const harmonyArea=$('harmonies');
+harmonyArea.style.minHeight=Math.ceil(harmonyArea.getBoundingClientRect().height)+'px';
+harmonyArea.setAttribute('aria-busy','true');
 $('harmonies').textContent='Analyse sécurisée en cours…';
 let palettes;
-try{({palettes}=await window.studioAnalyze(h,$('universe').value,rotationTenues.map(v=>v%3)));}catch(e){if(request===analysisRequest)$('harmonies').textContent='Analyse indisponible. Vérifie ta connexion et ton accès.';return false;}
+try{({palettes}=await window.studioAnalyze(h,$('universe').value,rotationTenues.map(v=>v%3)));}catch(e){if(request===analysisRequest){harmonyArea.textContent='Analyse indisponible. Vérifie ta connexion et ton accès.';harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');}return false;}
 if(request!==analysisRequest||current!==h)return false;
 const own=document.querySelector('input[name="display"]:checked').value==='photo';
 for(const prepared of downloadUrls)URL.revokeObjectURL(prepared);downloadUrls.clear();
@@ -348,13 +351,14 @@ const line=document.createElement('div');line.textContent=(i===0?'Ton élément 
 });
 box.append(head,row,visual,advice);$('harmonies').append(box);
 });
+harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');
 }
 document.querySelectorAll('input[name="display"]').forEach(r=>r.onchange=()=>{if(current)show(current)});
 $('universe').onchange=()=>{pieces();if(current)show(current)};
 $('piece').onchange=()=>{if(current)show(current)};
 $('photo').onchange=function(){
 if(!this.files[0])return;
-analysisRequest++;current=null;$('results').hidden=true;$('preview').hidden=true;
+analysisRequest++;current=null;$('harmonies').style.minHeight='';$('harmonies').removeAttribute('aria-busy');$('results').hidden=true;$('preview').hidden=true;
 $('status').textContent='Analyse en cours...';
 if(url)URL.revokeObjectURL(url);
 url=URL.createObjectURL(this.files[0]);
