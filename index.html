@@ -228,6 +228,11 @@ const r=src.data[i],g=src.data[i+1],b=src.data[i+2];
 const delta=.2126*r+.7152*g+.0722*b-a.mean;
 let mask=Math.max(0,Math.min(1,(253-Math.min(r,g,b))/20));
 if(localPhotos[n]){const p=i/4;mask=localMask(n,r,g,b,(p%src.width)/src.width,Math.floor(p/src.width)/src.height);}
+if(n==='Chemisier'){
+// The ivory fabric includes almost-white highlights; tint them fully while
+// keeping the neutral white backdrop outside the garment unchanged.
+mask=Math.max(0,Math.min(1,(255-Math.min(r,g,b))/4))*Math.max(0,Math.min(1,(r-b)/3));
+}
 if(n==='Gilet / Cardigan'){
 // Warm knit only: leave the neutral backdrop and brown buttons unchanged.
 mask=Math.max(0,Math.min(1,(r-b-5)/12));
