@@ -847,9 +847,9 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
    };
    selects.forEach(select=>select.addEventListener('change',refine));
    const update=()=>{
-    const checked=rows.filter(r=>r.checked).length;
+    const checked=rows.filter(r=>r.checked&&!r.disabled).length;
     const pref=budget.value===''?null:personalization.budgetPreference(0,budget.valueAsNumber);
-    status.textContent=checked+' / '+list.length+' articles cochés. '+(pref?'Budget souhaité : '+pref.max+' € (prix non vérifiés).':budget.value!==''?'Budget invalide.':'Aucun budget défini.');
+    status.textContent=checked+' / '+rows.filter(r=>!r.disabled).length+' articles cochés. '+(pref?'Budget souhaité : '+pref.max+' € (prix non vérifiés).':budget.value!==''?'Budget invalide.':'Aucun budget défini.');
    };
    for(const item of list){
     const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;';
@@ -914,6 +914,26 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
      }
      if(visual.children.length){extra.append(visual);box.append(extra);}
     }
+   }
+   if($('universe').value==='deco'){
+    const decor=document.createElement('fieldset');decor.style.cssText='border:0;padding:0;margin:12px 0;';
+    const legend=document.createElement('legend');legend.textContent='Je conserve les éléments que je possède';decor.append(legend);
+    const kept=new Set();
+    const controls=[];
+    for(const entry of links){
+     const label=document.createElement('label');label.style.cssText='display:block;padding:5px 0;';
+     const input=document.createElement('input');input.type='checkbox';
+     label.append(input,document.createTextNode(' '+entry.item.category));decor.append(label);
+     controls.push({input,entry});
+     input.addEventListener('change',()=>{
+      if(input.checked){kept.add(entry.item.id);entry.check.checked=false;}else kept.delete(entry.item.id);
+      entry.check.disabled=input.checked;entry.link.parentElement.hidden=input.checked;
+      decorStatus.textContent=kept.size+' élément(s) supplémentaire(s) conservé(s). Ton élément de départ est toujours conservé.';
+      update();
+     });
+    }
+    const decorStatus=document.createElement('p');decorStatus.setAttribute('role','status');decorStatus.textContent='Ton élément de départ est toujours conservé.';decor.append(decorStatus);
+    details.insertBefore(decor,criteria);
    }
    budget.addEventListener('input',update);update();
    box.append(details);
