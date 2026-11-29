@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {budgetPreference,replaceItem} from '../personalization-core.mjs';
+const m={id:'b',universe:'mode',category:'haut',audience:'mixte',styles:[],seasons:[],occasions:[],asset:'assets/models/b.webp',status:'approved',provenance:{source:'fixture',date:'2026-11-29',evidence:'fixture',commercial:true,modification:true,export:true,thirdPartyReviewed:true}};
+const items=[{id:'a',universe:'mode',category:'haut',color:'#123456'},{id:'c',universe:'mode',category:'bas'}];
+assert.equal(budgetPreference(0,100).max,100);
+assert.equal(budgetPreference(100,0),null);
+assert.equal(budgetPreference(-1,100),null);
+assert.equal(budgetPreference(0,Infinity),null);
+assert.equal(budgetPreference(0,100).verifiedPrices,false);
+assert.equal(replaceItem(items,0,[m])[0].id,'b');
+assert.equal(replaceItem(items,0,[m])[0].color,'#123456');
+assert.equal(replaceItem(items,0,[m])[1],items[1]);
+assert.equal(replaceItem(items,1,[m]),null);
+assert.equal(replaceItem(items,0,[{...m,status:'draft'}]),null);
+assert.equal(items[0].id,'a');
