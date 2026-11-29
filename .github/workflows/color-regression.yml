@@ -21,4 +21,4 @@ jobs:
       - run: node tests/look-core.test.mjs
       - run: node tests/decor-core.test.mjs
       - run: node tests/quota-core.test.mjs
-      - run: node --test account.test.mjs tests/quota-server-core.test.mjs
+      - run: node --test account.test.mjs tests/quota-server-core.test.mjs tests/quota-client-core.test.mjs

@@ -13,3 +13,13 @@ assert.equal(replaceItem(items,0,[m])[1],items[1]);
 assert.equal(replaceItem(items,1,[m]),null);
 assert.equal(replaceItem(items,0,[{...m,status:'draft'}]),null);
 assert.equal(items[0].id,'a');
+
+const {composeInspiration,alternativesFor}=await import('../personalization-core.mjs');
+const mode={universe:'mode',slots:['T-shirt','Baskets'],available:['Chemisier','T-shirt','Escarpins','Baskets'],existing:['Pull']};
+assert.deepEqual(composeInspiration({...mode,criteria:[]}),['T-shirt','Baskets']);
+assert.deepEqual(composeInspiration({...mode,criteria:['Chic']}),['Chemisier','Escarpins']);
+const room={universe:'deco',slots:['Rideaux','Meuble','Fauteuil'],available:['Rideaux','Meuble','Fauteuil','Tapis'],existing:['Canapé','Fauteuil','Rideaux']};
+assert.deepEqual(composeInspiration({...room,criteria:['Scandinave']}),['Meuble','Tapis']);
+const jewelry={universe:'bijoux',slots:['Montre','Bracelet','Bague'],available:['Montre','Bracelet','Bague','Collier'],existing:['Boucles d’oreilles']};
+assert.equal(composeInspiration({...jewelry,criteria:['Chic']})[0],'Collier');
+assert.deepEqual(alternativesFor('deco','Tapis',['Tapis','Rideaux']),['Rideaux']);
