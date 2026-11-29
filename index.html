@@ -893,6 +893,28 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'){
      entry.link.parentElement.append(button);
     }
    }
+   if($('universe').value==='mode'){
+    const palette=JSON.parse(box.dataset.palette||'[]');
+    const accent=palette[2]||palette[1];
+    const neutral=palette[1];
+    const extra=document.createElement('details');extra.className='studio-shopping';extra.style.cssText='margin:12px 0;padding:12px;border:1px solid #e6ded5;border-radius:12px;';
+    const heading=document.createElement('summary');heading.textContent='Compléter mon look';extra.append(heading);
+    const note=document.createElement('p');note.textContent='Suggestions complémentaires facultatives, issues de cette palette.';extra.append(note);
+    const candidates=[['Rouge à lèvres','beaute',accent],['Vernis','beaute',neutral],['Bague','bijoux',accent]];
+    const base={id:'mode-reference',universe:'mode',category:'élément de référence',color:palette[0]};
+    const result=look.completeLook([base,...candidates.filter(([n,u,c])=>ids[n]&&c).map(([n,u,c])=>({id:n,universe:u,category:n,color:c}))],palette);
+    if(result){
+     const visual=document.createElement('div');visual.className='visual';
+     for(const item of result.items.filter(x=>x.universe!=='mode')){
+      const tile=document.createElement('div'),holder=document.createElement('div');holder.className='holder';
+      const label=document.createElement('div');label.textContent=item.category+' — '+name(item.color);
+      tile.append(holder,label);visual.append(tile);drawPhoto(item.category,item.color,holder);
+      const search=module.shoppingSearch({category:item.category,color:name(item.color)});
+      if(search){const link=document.createElement('a');link.href=search.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Rechercher';tile.append(link);}
+     }
+     if(visual.children.length){extra.append(visual);box.append(extra);}
+    }
+   }
    budget.addEventListener('input',update);update();
    box.append(details);
 
