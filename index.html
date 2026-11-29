@@ -141,6 +141,28 @@ return region*clamp((r-g-5)/12)*clamp((b-g+24)/18)*clamp((245-Math.min(r,g,b))/2
 }
 default:return 0;
 }}
+// Keep the connected garment, then fill its enclosed ivory highlights.
+// Isolated warm pixels in the neutral photographic backdrop are excluded.
+function shirtSilhouette(data){
+const {width:w,height:h,data:p}=data,size=w*h;
+const candidate=new Uint8Array(size),mask=new Uint8Array(size),queue=new Int32Array(size);
+for(let k=0;k<size;k++){const i=k*4;candidate[k]=p[i+3]>100&&Math.min(p[i],p[i+1],p[i+2])<254&&p[i]>p[i+2]?1:0;}
+let largest=[];
+function neighbors(k,visit){const x=k%w;if(x)visit(k-1);if(x<w-1)visit(k+1);if(k>=w)visit(k-w);if(k<size-w)visit(k+w);}
+for(let k=0;k<size;k++){
+if(candidate[k]!==1)continue;
+let head=0,tail=1;queue[0]=k;candidate[k]=2;
+while(head<tail){const current=queue[head++];neighbors(current,j=>{if(candidate[j]===1){candidate[j]=2;queue[tail++]=j;}});}
+if(tail>largest.length)largest=Array.from(queue.subarray(0,tail));
+}
+for(const k of largest)mask[k]=1;
+const outside=new Uint8Array(size);let head=0,tail=0;
+const add=k=>{if(!mask[k]&&!outside[k]){outside[k]=1;queue[tail++]=k;}};
+for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+while(head<tail)neighbors(queue[head++],add);
+for(let k=0;k<size;k++)if(!outside[k])mask[k]=1;
+return mask;
+}
 function loadAsset(n){
 if(cache[n])return cache[n];
 cache[n]=(async()=>{
@@ -168,7 +190,8 @@ sum+=.2126*R+.7152*G+.0722*B;count++;
 if(!count)return {data:d,mean:160};
 l=Math.max(0,l-3);t=Math.max(0,t-3);
 r=Math.min(c.width-1,r+3);b=Math.min(c.height-1,b+3);
-return {data:x.getImageData(l,t,r-l+1,b-t+1),mean:sum/count};
+const cropped=x.getImageData(l,t,r-l+1,b-t+1);
+return {data:cropped,mean:sum/count,mask:n==='Chemisier'?shirtSilhouette(cropped):null};
 })();
 cache[n].catch(()=>delete cache[n]);
 return cache[n];
@@ -228,11 +251,7 @@ const r=src.data[i],g=src.data[i+1],b=src.data[i+2];
 const delta=.2126*r+.7152*g+.0722*b-a.mean;
 let mask=Math.max(0,Math.min(1,(253-Math.min(r,g,b))/20));
 if(localPhotos[n]){const p=i/4;mask=localMask(n,r,g,b,(p%src.width)/src.width,Math.floor(p/src.width)/src.height);}
-if(n==='Chemisier'){
-// The ivory fabric includes almost-white highlights; tint them fully while
-// keeping the neutral white backdrop outside the garment unchanged.
-mask=Math.min(r,g,b)<248?Math.max(0,Math.min(1,(r-b-3)/3)):0;
-}
+if(n==='Chemisier'&&a.mask)mask=a.mask[i/4];
 if(n==='Gilet / Cardigan'){
 // Warm knit only: leave the neutral backdrop and brown buttons unchanged.
 mask=Math.max(0,Math.min(1,(r-b-5)/12));
