@@ -20,6 +20,9 @@ declare existing public.studio_free_analysis_requests%rowtype; used integer; nex
 begin
  if p_user is null or p_request is null or p_fingerprint is null or p_fingerprint !~ '^[0-9a-f]{64}$' then raise exception 'invalid request'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('studio-free:'||p_user::text,0));
+ -- Expire abandoned reservations under the same per-user lock.
+ update public.studio_free_analysis_requests set status='failed',updated_at=now()
+ where user_id=p_user and status='pending' and updated_at < now()-interval '10 minutes';
  select * into existing from public.studio_free_analysis_requests where user_id=p_user and request_id=p_request;
  select count(*) into used from public.studio_free_analysis_requests where user_id=p_user and status in ('pending','completed');
  if existing.request_id is not null then
@@ -46,4 +49,6 @@ grant execute on function public.studio_free_reserve(uuid,uuid,text),public.stud
 commit;
 -- Integration prerequisites: authenticate confirmed account, verify premium server-side,
 -- canonical payload SHA256, validate result before finish, return only after successful finish.
--- Pending recovery must use fenced attempt IDs; no automatic expiry implemented here.
+-- Pending reservations expire after ten minutes on the next reserve call.
+-- A stale worker cannot finish a newer attempt; never return a result unless finish succeeds.
+-- Validate timeout and concurrent requests in an isolated database before deployment.
