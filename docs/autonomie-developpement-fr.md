@@ -3,7 +3,7 @@
 Branche autorisée : integration/quota-isole uniquement. Aucun merge, aucune production, aucun paiement réel, aucun coût supplémentaire. Ne pas modifier les harmonies validées ni PostHog. Ne jamais exposer de secrets.
 
 ## File de travail
-- [ ] Prouver une écriture GitHub depuis une exécution programmée : créer docs/preuve-autonomie-fr.md avec date UTC, SHA de départ et résultat du contrôle de branche. Vérifier par relecture.
+- [x] Prouver une écriture GitHub depuis une exécution programmée : créer docs/preuve-autonomie-fr.md avec date UTC, SHA de départ et résultat du contrôle de branche. Vérifier par relecture.
 - [ ] Vérifier CI du dernier commit et corriger uniquement les régressions nécessaires.
 - [ ] Inventorier les visuels Mode existants : 36 références de fichiers recensées, contrôle visuel et dédoublonnage par contenu restant.
 - [x] Préparer le registre des 60 modèles femme et 60 homme : docs/catalogue-mode-production.json, commit 062a101a666069dd0040d254b30b4908c24a919c. 120 références planifiées, aucune image nouvelle validée.
@@ -22,3 +22,8 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 - Alternative technique disponible : connecteur GitHub `create_blob` accepte les fichiers en base64, puis `create_tree` / `create_commit` / `update_ref`; utilisée auparavant pour une image PNG test. Pour de vrais visuels, il faut obtenir les octets originaux depuis une source exportable vers notre environnement, sans fichier fictif.
 - Solde TinyFish avant test : 10,712 USD ; après test : 10,408 USD. Auto-recharge non configurée. Aucun achat.
 - Ne pas déclarer la chaîne validée avant d'avoir vérifié un fichier image exact sur la branche et un test de recoloration réussi.
+
+## Session du 30/11/2026 — 17:00 UTC
+- Écriture autonome réussie et relue : `docs/preuve-autonomie-fr.md`, commit `461e2c6eb7cc68558ee329e13617281c7147b85f`, blob `0096ed4e1d7f5ccf10f978c19f2e6bb47bf98f82`.
+- Dernier commit de départ : `4264fad04ba0bacb34d201eada7cf8dc104b7e86` (environnement Canva isolé). Transfert Canva toujours non prouvé ; Codex a également signalé l’absence de source originale accessible.
+- Prochaine tâche : vérifier la CI du dernier commit, sans déclencher de job au coût incertain.
