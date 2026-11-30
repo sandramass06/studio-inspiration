@@ -12,3 +12,13 @@ Branche autorisée : integration/quota-isole uniquement. Aucun merge, aucune pro
 
 ## Reprise
 Lire ce registre et les derniers commits avant chaque session. Mettre à jour les cases et consigner les preuves, SHA, tests, blocages et prochaine tâche. Ne pas lancer de tâche concurrente si une exécution est encore active. Ne pas prétendre avoir effectué une action non vérifiée. Demander intervention uniquement si indispensable. Respecter les quotas gratuits ; en cas de doute sur le coût, ne pas lancer l'action.
+
+## Validation du transfert Canva → GitHub (30/11/2026)
+- TinyFish profil navigateur : GitHub authentifié, Canva visité avec succès.
+- GitHub affiche le formulaire `upload/integration/quota-isole` avec commit sur la bonne branche.
+- Contrôle de fichier : `MAHcZqPocA8` correspond à une composition d'accessoires d'art, pas à un polo ; image exclue du catalogue.
+- Un téléchargement Canva PNG a été possible dans le navigateur TinyFish, MAIS aucune pièce jointe locale n'a été sélectionnée puis envoyée vers GitHub : transfert bout-en-bout non prouvé.
+- L'agent navigateur n'a pas trouvé de visuel mode approprié et autorisé. Dossier `assets/mode/pilot` pas encore créé (GitHub ne conserve pas les dossiers vides).
+- Alternative technique disponible : connecteur GitHub `create_blob` accepte les fichiers en base64, puis `create_tree` / `create_commit` / `update_ref`; utilisée auparavant pour une image PNG test. Pour de vrais visuels, il faut obtenir les octets originaux depuis une source exportable vers notre environnement, sans fichier fictif.
+- Solde TinyFish avant test : 10,712 USD ; après test : 10,408 USD. Auto-recharge non configurée. Aucun achat.
+- Ne pas déclarer la chaîne validée avant d'avoir vérifié un fichier image exact sur la branche et un test de recoloration réussi.
