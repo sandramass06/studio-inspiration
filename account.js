@@ -14,6 +14,8 @@ const key='studio-inspiration-isolated-session-v1';
 const quotaStatus=document.createElement('p');quotaStatus.setAttribute('role','status');quotaStatus.hidden=true;
 document.getElementById('account-message').after(quotaStatus);
 let freeQuota=null;
+const atelierQuota=document.createElement('p');atelierQuota.setAttribute('role','status');atelierQuota.hidden=true;el('photo').before(atelierQuota);
+function renderQuota(remaining){const exhausted=remaining===0;el('photo').disabled=exhausted;atelierQuota.hidden=remaining===null;atelierQuota.textContent=remaining===null?'':quotaMessage(remaining)+(exhausted?' Accès complet : 14,90 € (achat désactivé sur cette version de test).':'');quotaStatus.textContent=remaining===null?'':quotaMessage(remaining);}
 const quotaMessage=(remaining)=>'Analyses gratuites restantes : '+remaining+' sur 3.'+(remaining===0?' L’accès complet est nécessaire pour continuer.':'');
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -42,7 +44,7 @@ async function validate(){
  catch(e){if([400,401,403].includes(e.status)){clear();return null;}throw e;}
  });
 }
-function hide(){freeQuota=null;quotaStatus.hidden=true;clearInspirationDownloads();el("inspirations-open").hidden=true;el("inspirations").hidden=true;el("inspirations-list").replaceChildren();buy.hidden=true;enter.hidden=true;atelier.hidden=true;}
+function hide(){freeQuota=null;renderQuota(null);quotaStatus.hidden=true;clearInspirationDownloads();el("inspirations-open").hidden=true;el("inspirations").hidden=true;el("inspirations-list").replaceChildren();buy.hidden=true;enter.hidden=true;atelier.hidden=true;}
 function guest(message='Connecte-toi pour retrouver tes achats.'){hide();form.hidden=false;form.querySelector('button').disabled=false;logout.hidden=true;el('account-email-label').textContent='';say(message);diag('Session absente');}
 async function access(){
  hide();form.hidden=true;logout.hidden=false;el('account-email-label').textContent=user.email||'';
@@ -61,8 +63,8 @@ async function access(){
   });
   const remaining=await quota.status();
   if(user?.id!==accountId)return;
-  freeQuota=quota;quotaStatus.hidden=false;quotaStatus.textContent=quotaMessage(remaining);
-  say('Ton compte est prêt à utiliser les analyses gratuites.');
+  freeQuota=quota;quotaStatus.hidden=false;renderQuota(remaining);
+  say(remaining===0?'Tes trois analyses gratuites sont utilisées.':'Ton compte est prêt à utiliser les analyses gratuites.');
   enter.hidden=false;atelier.hidden=false;
  }else{buy.hidden=false;buy.disabled=!test;buy.textContent=test?'Acheter l’accès complet – 14,90 € (test)':'Achat bientôt disponible';say('Aucun achat actif retrouvé.');}
  diag('Session vérifiée');
@@ -105,15 +107,15 @@ window.studioAnalyze=async(h,universe,rotationTenues)=>{
   const quota=freeQuota;
   const remaining=await quota.status();
   if(quota!==freeQuota)throw Error('auth');
-  quotaStatus.textContent=quotaMessage(remaining);
+  renderQuota(remaining);
   const retry=quota.canRetry(input);
   if(!remaining&&!retry)throw Error('quota_exhausted');
   if(!retry&&!window.confirm('Cette action peut utiliser une de tes '+remaining+' analyses gratuites restantes. Continuer ?'))throw Error('quota_cancelled');
   const outcome=await quota.analyze(input);
   if(quota!==freeQuota)throw Error('auth');
   if(outcome.kind==='pending')throw Error('quota_pending');
-  if(outcome.premium===true){quotaStatus.textContent='Accès premium — analyses illimitées';return outcome.result;}
-  quotaStatus.textContent=quotaMessage(outcome.remaining);
+  if(outcome.premium===true){renderQuota(null);quotaStatus.textContent='Accès premium — analyses illimitées';return outcome.result;}
+  renderQuota(outcome.remaining);
   if(outcome.kind==='exhausted')throw Error('quota_exhausted');
   return outcome.result;
  }
