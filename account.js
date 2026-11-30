@@ -14,8 +14,16 @@ const key='studio-inspiration-isolated-session-v1';
 const quotaStatus=document.createElement('p');quotaStatus.setAttribute('role','status');quotaStatus.hidden=true;
 document.getElementById('account-message').after(quotaStatus);
 let freeQuota=null;
-const atelierQuota=document.createElement('p');atelierQuota.setAttribute('role','status');atelierQuota.hidden=true;el('photo').before(atelierQuota);
-function renderQuota(remaining){const exhausted=remaining===0;el('photo').disabled=exhausted;atelierQuota.hidden=remaining===null;atelierQuota.textContent=remaining===null?'':quotaMessage(remaining)+(exhausted?' Accès complet : 14,90 € (achat désactivé sur cette version de test).':'');quotaStatus.textContent=remaining===null?'':quotaMessage(remaining);}
+const atelierQuota=document.createElement('p');atelierQuota.setAttribute('role','status');atelierQuota.hidden=true;
+const upload=el('photo').closest('.atelier-upload');upload.before(atelierQuota);
+const quotaOffer=document.createElement('section');quotaOffer.hidden=true;quotaOffer.style.cssText='padding:18px;margin:12px 0;border:1px solid #c9b9a5;border-radius:14px;background:#faf5ee;color:#382e25;';
+const offerTitle=document.createElement('h3');offerTitle.textContent='Tes 3 analyses gratuites sont utilisées';
+const offerText=document.createElement('p');offerText.textContent='Continue à explorer les quatre univers avec l’accès complet et les analyses illimitées.';
+const offerPrice=document.createElement('strong');offerPrice.textContent='Accès complet — 14,90 €';
+const offerButton=document.createElement('button');offerButton.type='button';offerButton.disabled=true;offerButton.textContent='Débloquer Studio Inspiration+';
+const offerNote=document.createElement('p');offerNote.textContent='Version de test : achat désactivé.';
+quotaOffer.append(offerTitle,offerText,offerPrice,document.createElement('br'),offerButton,offerNote);upload.before(quotaOffer);
+function renderQuota(remaining){const exhausted=remaining===0;el('photo').disabled=exhausted;upload.hidden=exhausted;upload.style.display=exhausted?'none':'';quotaOffer.hidden=!exhausted;atelierQuota.hidden=remaining===null;atelierQuota.textContent=remaining===null?'':quotaMessage(remaining);quotaStatus.textContent=remaining===null?'':quotaMessage(remaining);}
 const quotaMessage=(remaining)=>'Analyses gratuites restantes : '+remaining+' sur 3.'+(remaining===0?' L’accès complet est nécessaire pour continuer.':'');
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
