@@ -1,0 +1,32 @@
+name: Isolated endpoint smoke
+on:
+  pull_request:
+    branches: [codex/finalisation-v1]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.head_ref == 'integration/quota-isole'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify isolated configuration and endpoint
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const source=fs.readFileSync('account-config.js','utf8');
+          const {config}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+          assert.equal(config.url,'https://nnyxfabephnwuybadlwo.supabase.co');
+          const endpoint=config.url+'/functions/v1/studio-quota-analysis';
+          const origin='https://integration-quota-isole.studio-inspiration-test.pages.dev';
+          const pre=await fetch(endpoint,{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization,apikey,content-type'}});
+          assert.equal(pre.status,204);
+          assert.equal(pre.headers.get('access-control-allow-origin'),origin);
+          const denied=await fetch(endpoint,{method:'POST',headers:{apikey:config.anonKey,'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});
+          assert.ok([401,403].includes(denied.status),'Unauthenticated endpoint must reject');
+          console.log('Live endpoint: CORS and anonymous denial passed');
+          JS
+      - name: Run quota regression tests
+        run: node --test tests/quota-server-core.test.mjs tests/quota-client-core.test.mjs
