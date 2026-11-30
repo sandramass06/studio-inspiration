@@ -926,9 +926,8 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'||['localhost','
    const copyStatus=document.createElement('p');copyStatus.setAttribute('role','status');
    const refine=()=>{
     copyStatus.textContent='';
-    const style=selects.map(select=>select.value).filter(Boolean).join(' ');
     links.forEach(({link,item,check})=>{
-     const search=module.shoppingSearch({category:item.category,color:item.colorName,style:[item.variant,style].filter(Boolean).join(' ')});
+     const search=module.personalizedShoppingSearch({category:item.category,color:item.colorName,variant:item.variant,criteria:selects.map(select=>select.value).filter(Boolean),universe:$('universe').value});
      if(search){link.href=search.url;link.textContent=search.query+' — rechercher';check.setAttribute('aria-label','Cocher '+search.query);}
     });
    };
@@ -1123,6 +1122,7 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'||['localhost','
     try{await navigator.clipboard.writeText(text);copyStatus.textContent='Liste copiée.';}catch{copyStatus.textContent='Copie indisponible sur cet appareil.';}
    };
    details.append(copy,copyStatus);
+   refine();
    budget.addEventListener('input',update);update();
    box.append(details);
    if(decorReferences.length)box.studioSyncDecor?.();
