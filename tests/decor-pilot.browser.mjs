@@ -38,6 +38,9 @@ try {
   }
   return results;
  });
+ const originals=await page.evaluate(async()=>Promise.all(Object.keys(decorOriginals).map(async label=>{const holder=document.createElement('div');await drawPhoto(label,'#27598d',holder);return {label,rendered:!!holder.querySelector('canvas'),distinct:localPhotos[label]===localPhotos[decorOriginals[label]]&&!decorPilot[label]};})));
+ assert.equal(originals.length,3);
+ assert.ok(originals.every(model=>model.rendered&&model.distinct));
  const dimensions={Fauteuil:188,Tapis:185,Coussins:168,Plaid:158};
  for(const [id,result] of Object.entries(metrics)){
   assert.equal(result.width,dimensions[id.split(' ')[0]]);
