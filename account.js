@@ -7,9 +7,10 @@ const inspirationDownloads=new Set();
 function clearInspirationDownloads(){for(const url of inspirationDownloads)URL.revokeObjectURL(url);inspirationDownloads.clear();}
 function inspirationDownloadUrl(encoded){const raw=atob(encoded.split(',')[1]);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));inspirationDownloads.add(url);return url;}
 let session=null, user=null, busy=false, selectedUniverse=null;
-const test=location.origin==='https://studio-inspiration-test.pages.dev';
-const quotaPreview=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('quota-preview')==='1';
-const key=quotaPreview?'studio-inspiration-local-quota-session':'studio-inspiration-rest-session-v1';
+const test=false; // Payments disabled in isolated integration.
+const quotaPreview=false;
+const isolated=config.url==='https://nnyxfabephnwuybadlwo.supabase.co';
+const key='studio-inspiration-isolated-session-v1';
 const quotaStatus=document.createElement('p');quotaStatus.setAttribute('role','status');quotaStatus.hidden=true;
 document.getElementById('account-message').after(quotaStatus);
 let freeQuota=null;
@@ -21,7 +22,7 @@ async function api(path,{method='GET',body,token}={}){
  try{
  const response=await fetch((quotaPreview?location.origin+'/__studio_preview':config.url)+path,{method,headers:{apikey:quotaPreview?'local-preview':config.anonKey,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:controller.signal,cache:'no-store'});
  const data=await response.json().catch(()=>null);
- if(!response.ok&&!(quotaPreview&&path.startsWith('/quota/')&&[409,429].includes(response.status))){const e=new Error('request_failed');e.status=response.status;throw e;}return data;
+ if(!response.ok&&!(isolated&&path==='/functions/v1/studio-quota-analysis'&&[409,429].includes(response.status))){const e=new Error('request_failed');e.status=response.status;throw e;}return data;
  }finally{clearTimeout(timer);}
 }
 function store(s){if(!s?.access_token||!s?.refresh_token)throw new Error('invalid_session');localStorage.setItem(key,JSON.stringify(s));session=s;}
@@ -46,15 +47,17 @@ function guest(message='Connecte-toi pour retrouver tes achats.'){hide();form.hi
 async function access(){
  hide();form.hidden=true;logout.hidden=false;el('account-email-label').textContent=user.email||'';
  say('Vérification de tes accès…');
- const rows=await api('/rest/v1/entitlements?select=product&product=eq.studio-full&active=eq.true&user_id=eq.'+encodeURIComponent(user.id),{token:session.access_token});
+ if(!isolated)throw Error('configuration');
+ const status=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'status'},token:session.access_token});
+ const rows=status.premium===true?[{}]:[];
  if(!Array.isArray(rows))throw new Error('invalid_access');
- if(rows.length){el("inspirations-open").hidden=false;enter.hidden=false;atelier.hidden=false;say('Accès complet retrouvé. Aucun nouvel achat nécessaire.');}
- else if(quotaPreview&&user.email_confirmed_at){
+ if(rows.length){el("inspirations-open").hidden=true;enter.hidden=false;atelier.hidden=false;say('Accès complet retrouvé. Aucun nouvel achat nécessaire.');}
+ else if(isolated&&user.email_confirmed_at){
   const accountId=user.id;
   const quota=createQuotaClient(async(action,body)=>{
    const active=await validate();
    if(active?.id!==accountId)throw new Error('auth');
-   return api('/quota/'+action,{method:body?'POST':'GET',body,token:session.access_token});
+   return api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action,...body},token:session.access_token});
   });
   const remaining=await quota.status();
   if(user?.id!==accountId)return;
@@ -113,7 +116,8 @@ window.studioAnalyze=async(h,universe,rotationTenues)=>{
   if(outcome.kind==='exhausted')throw Error('quota_exhausted');
   return outcome.result;
  }
- const result=await api('/functions/v1/studio-analysis',{method:'POST',body:input,token:session.access_token});
+ const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'analyze',requestId:crypto.randomUUID(),...input},token:session.access_token});
+ if(!outcome.premium||!outcome.result)throw Error('access_changed');const result=outcome.result;
  window.studioTrack?.('analysis_completed',universe);return result;
 };
 
@@ -122,6 +126,6 @@ const libraryButton='display:inline-flex;align-items:center;justify-content:cent
 function libraryIcon(type){const paths={eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'};return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[type]+'</svg>';}
 let libraryRequest=0;
 async function librarySession(){const u=await validate();if(!u)throw Error('auth');return {u,token:session.access_token};}
-window.studioSaveInspiration=async(universe,title,image)=>{const {u,token}=await librarySession();await api('/rest/v1/studio_inspirations',{method:'POST',token,body:{user_id:u.id,universe,title,image}});window.studioTrack?.('inspiration_saved',universe);if(!library.hidden)await loadLibrary();};
+window.studioSaveInspiration=async(universe,title,image)=>{if(isolated)throw Error('library_not_enabled');const {u,token}=await librarySession();await api('/rest/v1/studio_inspirations',{method:'POST',token,body:{user_id:u.id,universe,title,image}});window.studioTrack?.('inspiration_saved',universe);if(!library.hidden)await loadLibrary();};
 async function loadLibrary(){const n=++libraryRequest;clearInspirationDownloads();list.replaceChildren();message.textContent='Chargement…';try{const {u,token}=await librarySession();const rows=await api('/rest/v1/studio_inspirations?select=id,universe,title,created_at&order=created_at.desc&limit=100'+(filter.value?'&universe=eq.'+encodeURIComponent(filter.value):''),{token});if(n!==libraryRequest||library.hidden||read()?.access_token!==token)return;message.textContent=rows.length?'':'Aucune inspiration enregistrée.';for(const row of rows){const card=document.createElement('div');card.className='harmony';const title=document.createElement('strong');title.textContent=row.title+' — '+({mode:'Mode',deco:'Décoration',beaute:'Maquillage',bijoux:'Bijoux'}[row.universe]);card.append(title);const date=document.createElement('p');date.textContent='Enregistrée le '+new Date(row.created_at).toLocaleDateString('fr-FR');date.style.cssText='font-size:13px;color:#756653;margin:6px 0 14px;';card.append(date);const view=document.createElement('button');view.innerHTML=libraryIcon('eye')+' Consulter';view.style.cssText=libraryButton+'background:#756653;color:white;';view.onclick=async()=>{try{const {token}=await librarySession();const data=await api('/rest/v1/studio_inspirations?select=image&id=eq.'+encodeURIComponent(row.id),{token});if(library.hidden||!data[0]||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data[0].image))return;const img=document.createElement('img');img.src=data[0].image;img.style.cssText='display:block;width:100%;height:auto;border-radius:12px;margin-top:16px;';const a=document.createElement('a');a.className='cta';a.href=inspirationDownloadUrl(data[0].image);a.download='Studio-Inspiration.jpg';a.innerHTML=libraryIcon('download')+' Télécharger l’image';a.style.cssText=libraryButton+'background:transparent;color:#51463b;text-decoration:none;margin-top:12px;';card.append(img,a);view.disabled=true;}catch{message.textContent='Consultation impossible.';}};const del=document.createElement('button');del.innerHTML=libraryIcon('trash')+' Supprimer';del.style.cssText=libraryButton+'background:transparent;color:#80534c;border-color:#cbb5ac;';del.onclick=async()=>{if(!confirm('Supprimer cette inspiration ?'))return;try{const {token}=await librarySession();await api('/rest/v1/studio_inspirations?id=eq.'+encodeURIComponent(row.id),{method:'DELETE',token});await loadLibrary();}catch{message.textContent='Suppression impossible.';}};const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;';actions.append(view,del);card.append(actions);list.append(card);}}catch{if(n===libraryRequest)message.textContent='Chargement impossible. Réessaie.';}}
 el('inspirations-open').onclick=()=>{library.hidden=false;library.scrollIntoView({block:'start'});loadLibrary();};filter.onchange=loadLibrary;
