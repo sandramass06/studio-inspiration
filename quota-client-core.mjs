@@ -21,6 +21,7 @@ export function createQuotaClient(request, makeId = () => crypto.randomUUID()) {
     return data;
    }
    if (data?.kind === 'pending') return data;
+   if(data?.premium===true && Array.isArray(data.result?.palettes)){pending.delete(key);return data;}
    if (!validRemaining(data?.remaining) || !Array.isArray(data.result?.palettes)) throw new Error('invalid_quota_result');
    pending.delete(key);
    return data;
