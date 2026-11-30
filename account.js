@@ -112,6 +112,7 @@ window.studioAnalyze=async(h,universe,rotationTenues)=>{
   const outcome=await quota.analyze(input);
   if(quota!==freeQuota)throw Error('auth');
   if(outcome.kind==='pending')throw Error('quota_pending');
+  if(outcome.premium===true){quotaStatus.textContent='Accès premium — analyses illimitées';return outcome.result;}
   quotaStatus.textContent=quotaMessage(outcome.remaining);
   if(outcome.kind==='exhausted')throw Error('quota_exhausted');
   return outcome.result;
