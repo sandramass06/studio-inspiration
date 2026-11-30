@@ -75,7 +75,7 @@ export function composeInspiration({universe, slots, available, existing, criter
   const reserved = slots.slice(index+1);
   const candidates = [category,...alternativesFor(universe,category,available)]
    .filter(candidate => !used.has(candidate) && (candidate === category || !reserved.includes(candidate)));
-  const next = candidates.sort((a,b) => score(b)-score(a))[0];
+  const next = candidates.sort((a,b) => score(b)-score(a))[0] ?? null;
   used.add(next);
   return next;
  });
