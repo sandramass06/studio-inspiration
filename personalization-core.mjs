@@ -29,11 +29,11 @@ const preferences = {
   Droite:['Jean droit'], Ajustée:['Chemisier','Blazer'], Ample:['Haut / Pull','Sac souple']
  },
  deco: {
-  Moderne:['Mur','Meuble','Tapis'], Scandinave:['Meuble','Tapis','Coussins'],
-  Bohème:['Rideaux','Tapis','Coussins'], Classique:['Fauteuil','Rideaux','Mur'],
-  Bois:['Meuble'], Lin:['Rideaux','Coussins'], Velours:['Fauteuil','Canapé','Coussins'], Métal:['Meuble'],
+  Moderne:['Mur','Meuble','Tapis'], Scandinave:['Meuble','Tapis','Coussins','Plaid'],
+  Bohème:['Rideaux','Tapis','Coussins','Plaid'], Classique:['Fauteuil','Rideaux','Mur'],
+  Bois:['Meuble'], Lin:['Rideaux','Coussins'], Maille:['Plaid'], Velours:['Fauteuil','Canapé','Coussins'], Métal:['Meuble'],
   Réception:['Fauteuil','Coussins'], Fêtes:['Rideaux','Coussins'], Quotidien:['Tapis','Meuble'],
-  Printemps:['Rideaux','Mur'], Été:['Rideaux','Tapis'], Automne:['Fauteuil','Tapis'], Hiver:['Coussins','Tapis']
+  Printemps:['Rideaux','Mur'], Été:['Rideaux','Tapis'], Automne:['Fauteuil','Tapis','Plaid'], Hiver:['Coussins','Tapis','Plaid']
  },
  bijoux: {
   Casual:['Bracelet','Montre'], Chic:['Boucles d’oreilles','Collier'],

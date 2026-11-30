@@ -95,13 +95,15 @@ small{color:#75675e}
 const $=id=>document.getElementById(id);
 const items={
 mode:['Pull','Gilet / Cardigan','T-shirt / Chemisier','Pantalon / Jean','Jupe','Robe','Veste / Manteau','Chaussures','Sac','Autre accessoire'],
-deco:['Canapé','Fauteuil','Mur','Rideaux','Tapis','Meuble','Coussins'],
+deco:['Canapé','Fauteuil','Mur','Rideaux','Tapis','Meuble','Coussins','Plaid'],
 bijoux:['Collier','Bracelet','Bague','Boucles d’oreilles','Montre'],
 beaute:['Rouge à lèvres','Fard à paupières','Blush','Vernis']
 };
 const localPhotos={"Canapé":"canape","Mur":"mur","Rideaux":"rideaux","Fauteuil":"fauteuil","Meuble":"meuble","Coussins":"coussins","Tapis":"tapis","Rouge à lèvres":"rouge-levres","Fard à paupières":"fard","Blush":"blush","Vernis":"vernis","Collier":"collier","Bracelet":"bracelet","Bague":"bague","Boucles d’oreilles":"boucles","Montre":"montre"};
+const decorPilot={Fauteuil:'fauteuil',Tapis:'tapis',Coussins:'coussin',Plaid:'plaid'};
 const ids={
 ...localPhotos,
+...decorPilot,
 'Canapé':'local-canape',
 'Haut / Pull':'00000000d6bc8210',
 'Sac':'0000000063488210',
@@ -166,14 +168,24 @@ while(head<tail)neighbors(queue[head++],add);
 for(let k=0;k<size;k++)if(!outside[k])mask[k]=1;
 return mask;
 }
+function loadPhoto(path){
+ return new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>resolve(image);
+  image.onerror=()=>reject(new Error('Image indisponible'));
+  image.src=path.split('/').map(encodeURIComponent).join('/');
+ });
+}
 function loadAsset(n){
 if(cache[n])return cache[n];
 cache[n]=(async()=>{
-const found=n==='__pilot_png__'?{name:'assets/test/pilot-shirt.png'}:localPhotos[n]?{name:'studio-'+localPhotos[n]+'.webp'}:n==='Canapé'?{name:'canape.svg'}:(await getFiles()).find(f=>f.name.includes(ids[n]));
+const pilot=decorPilot[n]? 'assets/decor/pilot/'+decorPilot[n]:null;
+const found=pilot?{name:pilot+'.webp'}:n==='__pilot_png__'?{name:'assets/test/pilot-shirt.png'}:localPhotos[n]?{name:'studio-'+localPhotos[n]+'.webp'}:n==='Canapé'?{name:'canape.svg'}:(await getFiles()).find(f=>f.name.includes(ids[n]));
 if(!found)throw Error();
-const img=await new Promise((ok,no)=>{
-const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=found.name.split('/').map(encodeURIComponent).join('/');
-});
+const [img,explicitMask]=await Promise.all([loadPhoto(found.name),pilot?loadPhoto(pilot+'-mask.png'):null]);
+if(explicitMask&&(img.naturalWidth!==explicitMask.naturalWidth||img.naturalHeight!==explicitMask.naturalHeight)){
+ throw new Error('Dimensions du masque incompatibles');
+}
 const c=document.createElement('canvas');
 const s=Math.min(1,650/Math.max(img.width,img.height));
 c.width=Math.max(1,Math.round(img.width*s));
@@ -181,6 +193,25 @@ c.height=Math.max(1,Math.round(img.height*s));
 const x=c.getContext('2d');
 x.drawImage(img,0,0,c.width,c.height);
 const d=x.getImageData(0,0,c.width,c.height);
+if(explicitMask){
+ const maskCanvas=document.createElement('canvas');
+ maskCanvas.width=c.width;maskCanvas.height=c.height;
+ const context=maskCanvas.getContext('2d');
+ context.drawImage(explicitMask,0,0,c.width,c.height);
+ const pixels=context.getImageData(0,0,c.width,c.height).data;
+ const mask=new Float32Array(c.width*c.height);
+ let sum=0,weight=0;
+ for(let p=0;p<mask.length;p++){
+  const i=p*4;
+  const m=pixels[i]/255*pixels[i+3]/255;
+  mask[p]=m;
+  const opacity=m*d.data[i+3]/255;
+  sum+=opacity*(.2126*d.data[i]+.7152*d.data[i+1]+.0722*d.data[i+2]);
+  weight+=opacity;
+ }
+ if(!weight)throw new Error('Masque de recoloration vide');
+ return {data:d,mean:sum/weight,mask};
+}
 if(localPhotos[n]){let sum=0,weight=0;const mask=new Float32Array(c.width*c.height);for(let i=0;i<d.data.length;i+=4){const p=i/4,R=d.data[i],G=d.data[i+1],B=d.data[i+2];const m=localMask(n,R,G,B,(p%c.width)/c.width,Math.floor(p/c.width)/c.height);mask[p]=m;sum+=m*(.2126*R+.7152*G+.0722*B);weight+=m;}return {data:d,mean:weight?sum/weight:160,mask};}
 let l=c.width,r=0,t=c.height,b=0,sum=0,count=0;
 for(let y=0;y<c.height;y++)for(let z=0;z<c.width;z++){
@@ -224,7 +255,7 @@ if(!src.data[i+3])continue;
 const r=src.data[i],g=src.data[i+1],b=src.data[i+2];
 const delta=.2126*r+.7152*g+.0722*b-a.mean;
 let mask=Math.max(0,Math.min(1,(253-Math.min(r,g,b))/20));
-if(localPhotos[n])mask=a.mask[i/4];
+if(decorPilot[n]||localPhotos[n])mask=a.mask[i/4];
 if(n==='Chemisier'&&a.mask)mask=a.mask[i/4];
 if(n==='Gilet / Cardigan'){
 // Warm knit only: leave the neutral backdrop and brown buttons unchanged.
@@ -832,7 +863,7 @@ roles=function(style){
 </script>
 <script>
 /* Shopping preview: test origin only, no merchant catalogue or price claims. */
-if(location.origin==='https://studio-inspiration-test.pages.dev'||['localhost','127.0.0.1'].includes(location.hostname)){
+if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole.studio-inspiration-test.pages.dev'].includes(location.origin)||['localhost','127.0.0.1'].includes(location.hostname)){
  const shoppingModule=Promise.all([import('./recommendation-core.mjs'),import('./personalization-core.mjs'),import('./look-core.mjs')]).catch(()=>null);
  const decorReferences=[];
  const decorForm=document.createElement('fieldset');decorForm.className='studio-shopping';decorForm.hidden=true;
@@ -914,7 +945,7 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'||['localhost','
    const status=document.createElement('p');status.setAttribute('role','status');details.append(status);
    const criteria=document.createElement('fieldset');criteria.style.cssText='border:0;padding:0;margin:12px 0;min-width:0;';
    const legend=document.createElement('legend');legend.textContent='Personnaliser cette inspiration';criteria.append(legend);
-   const options=$('universe').value==='deco'?[['Style',['Moderne','Scandinave','Bohème','Classique']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Réception','Fêtes']],['Matière',['Bois','Lin','Velours','Métal']]]:[['Style',['Casual','Chic','Classique','Bohème','Minimaliste']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Travail','Soirée','Cérémonie','Vacances']],...($('universe').value==='mode'?[['Coupe',['Droite','Ajustée','Ample']]]:[])];
+   const options=$('universe').value==='deco'?[['Style',['Moderne','Scandinave','Bohème','Classique']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Réception','Fêtes']],['Matière',['Bois','Lin','Velours','Métal','Maille']]]:[['Style',['Casual','Chic','Classique','Bohème','Minimaliste']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Travail','Soirée','Cérémonie','Vacances']],...($('universe').value==='mode'?[['Coupe',['Droite','Ajustée','Ample']]]:[])];
    const selects=options.map(([title,values])=>{
     const label=document.createElement('label');label.textContent=title;label.style.cssText='display:block;margin:8px 0;';
     const select=document.createElement('select');select.style.cssText='display:block;width:100%;';select.setAttribute('aria-label',title);select.append(new Option('Sans préférence',''));
