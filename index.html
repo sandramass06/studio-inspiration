@@ -948,7 +948,7 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'||['localhost','
    {
     const canonical=n=>universe==='mode'?(Object.keys(modelNames).find(k=>modelNames[k]===n)||n):n;
     const display=n=>universe==='mode'?(modelNames[n]||n):n;
-    const available=(universe==='mode'?Object.keys(ids):items[universe]).filter(n=>ids[n]);
+    const available=[...new Set((universe==='mode'?Object.keys(ids):items[universe]).map(canonical))].filter(n=>ids[n]);
     const reference=canonical($('piece').value);
     const originals=links.map(({item})=>canonical(item.category));
     const compositionStatus=document.createElement('p');compositionStatus.setAttribute('role','status');
@@ -956,7 +956,7 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'||['localhost','
     criteria.append(apply,compositionStatus);
     let updating=false;
     let revision=0;
-    const occupied=()=>[reference,...(universe==='deco'?decorReferences.map(ref=>ref.category):[])];
+    const occupied=()=>[reference,...(universe==='deco'?decorReferences.map(ref=>canonical(ref.category)):[])];
     function setLabel(entry,category,variant=''){
      const {item,check}=entry;
      item.category=display(category);item.variant=variant;
@@ -1016,7 +1016,7 @@ if(location.origin==='https://studio-inspiration-test.pages.dev'||['localhost','
      compositionStatus.textContent=changes?'Composition actualisée.':'Composition conservée pour ces critères.';
      refine();update();
     }
-    apply.onclick=()=>{if(!updating)recompose();};
+    apply.onclick=async()=>{if(updating)return;updating=true;apply.disabled=true;try{await recompose();}catch{compositionStatus.textContent='Personnalisation indisponible. Réessaie.';}finally{updating=false;apply.disabled=false;}};
     if(universe==='deco'){
      const syncReferences=()=>{
       if(!canUpdate())return;
