@@ -30,3 +30,14 @@ jobs:
           JS
       - name: Run quota regression tests
         run: node --test tests/quota-server-core.test.mjs tests/quota-client-core.test.mjs
+      - name: Full four-universe and personalization regression
+        run: |
+          node tests/color-core.test.mjs
+          node tests/harmony-core.test.mjs
+          node tests/catalog-core.test.mjs
+          node tests/recommendation-core.test.mjs
+          node tests/personalization-core.test.mjs
+          node tests/look-core.test.mjs
+          node tests/decor-core.test.mjs
+          node tests/quota-core.test.mjs
+          node --test account.test.mjs
