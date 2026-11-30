@@ -5,8 +5,8 @@ Branche autorisée : integration/quota-isole uniquement. Aucun merge, aucune pro
 ## File de travail
 - [ ] Prouver une écriture GitHub depuis une exécution programmée : créer docs/preuve-autonomie-fr.md avec date UTC, SHA de départ et résultat du contrôle de branche. Vérifier par relecture.
 - [ ] Vérifier CI du dernier commit et corriger uniquement les régressions nécessaires.
-- [ ] Inventorier les visuels Mode existants, sans compter les alias comme modèles distincts.
-- [ ] Préparer le registre des 60 modèles femme et 60 homme avec état réel des images, masques et droits.
+- [ ] Inventorier les visuels Mode existants : 36 références de fichiers recensées, contrôle visuel et dédoublonnage par contenu restant.
+- [x] Préparer le registre des 60 modèles femme et 60 homme : docs/catalogue-mode-production.json, commit 062a101a666069dd0040d254b30b4908c24a919c. 120 références planifiées, aucune image nouvelle validée.
 - [ ] Intégrer uniquement les images réelles disponibles, vérifiées et autorisées ; privilégier Canva IA sans frais. Si transfert impossible, passer à une autre tâche.
 - [ ] Vérifier la personnalisation et les tests des quatre univers.
 
