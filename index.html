@@ -169,10 +169,10 @@ return mask;
 function loadAsset(n){
 if(cache[n])return cache[n];
 cache[n]=(async()=>{
-const found=localPhotos[n]?{name:'studio-'+localPhotos[n]+'.webp'}:n==='Canapé'?{name:'canape.svg'}:(await getFiles()).find(f=>f.name.includes(ids[n]));
+const found=n==='__pilot_png__'?{name:'assets/test/pilot-shirt.png'}:localPhotos[n]?{name:'studio-'+localPhotos[n]+'.webp'}:n==='Canapé'?{name:'canape.svg'}:(await getFiles()).find(f=>f.name.includes(ids[n]));
 if(!found)throw Error();
 const img=await new Promise((ok,no)=>{
-const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=encodeURIComponent(found.name);
+const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=found.name.split('/').map(encodeURIComponent).join('/');
 });
 const c=document.createElement('canvas');
 const s=Math.min(1,650/Math.max(img.width,img.height));
@@ -207,7 +207,7 @@ const photoRenders=new Map();
 async function drawPhoto(n,h,holder){
 const msg=document.createElement('small');
 holder.append(msg);
-if(!ids[n]){msg.textContent='Modèle photo à venir';return}
+if(!ids[n]&&n!=='__pilot_png__'){msg.textContent='Modèle photo à venir';return}
 msg.textContent='Chargement...';
 try{
 const a=await loadAsset(n),src=a.data;
