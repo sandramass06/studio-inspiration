@@ -1,0 +1,33 @@
+name: FLUX pilot
+on:
+  push:
+    branches: [integration/quota-isole]
+    paths: ['.github/workflows/flux-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: python -m pip install gradio_client Pillow
+      - name: Generate one test image
+        run: |
+          python - <<'PY'
+          from gradio_client import Client
+          from PIL import Image
+          import hashlib
+          c=Client("black-forest-labs/FLUX.1-schnell")
+          result=c.predict(prompt="Photorealistic ecommerce product photograph of one plain medium gray short sleeve polo shirt, front view, isolated on pure white background, no mannequin, no logo, no text",api_name="/infer")
+          path=result[0] if isinstance(result,(tuple,list)) else result
+          with Image.open(path) as im:
+              print("Original dimensions:",im.size)
+              assert min(im.size)>=512
+              im.convert("RGB").save("flux-polo.webp","WEBP",quality=92)
+          print("SHA256:",hashlib.sha256(open("flux-polo.webp","rb").read()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flux-pilot-review
+          path: flux-polo.webp
+          retention-days: 1
