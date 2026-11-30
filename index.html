@@ -101,6 +101,9 @@ beaute:['Rouge à lèvres','Fard à paupières','Blush','Vernis']
 };
 const localPhotos={"Canapé":"canape","Mur":"mur","Rideaux":"rideaux","Fauteuil":"fauteuil","Meuble":"meuble","Coussins":"coussins","Tapis":"tapis","Rouge à lèvres":"rouge-levres","Fard à paupières":"fard","Blush":"blush","Vernis":"vernis","Collier":"collier","Bracelet":"bracelet","Bague":"bague","Boucles d’oreilles":"boucles","Montre":"montre"};
 const decorPilot={Fauteuil:'fauteuil',Tapis:'tapis',Coussins:'coussin',Plaid:'plaid'};
+const decorOriginals={'Fauteuil classique':'Fauteuil','Tapis classique':'Tapis','Coussins classiques':'Coussins'};
+for(const [label,original] of Object.entries(decorOriginals))localPhotos[label]=localPhotos[original];
+items.deco.push(...Object.keys(decorOriginals));
 const ids={
 ...localPhotos,
 ...decorPilot,
@@ -212,7 +215,7 @@ if(explicitMask){
  if(!weight)throw new Error('Masque de recoloration vide');
  return {data:d,mean:sum/weight,mask};
 }
-if(localPhotos[n]){let sum=0,weight=0;const mask=new Float32Array(c.width*c.height);for(let i=0;i<d.data.length;i+=4){const p=i/4,R=d.data[i],G=d.data[i+1],B=d.data[i+2];const m=localMask(n,R,G,B,(p%c.width)/c.width,Math.floor(p/c.width)/c.height);mask[p]=m;sum+=m*(.2126*R+.7152*G+.0722*B);weight+=m;}return {data:d,mean:weight?sum/weight:160,mask};}
+if(localPhotos[n]){let sum=0,weight=0;const mask=new Float32Array(c.width*c.height);for(let i=0;i<d.data.length;i+=4){const p=i/4,R=d.data[i],G=d.data[i+1],B=d.data[i+2];const m=localMask(decorOriginals[n]||n,R,G,B,(p%c.width)/c.width,Math.floor(p/c.width)/c.height);mask[p]=m;sum+=m*(.2126*R+.7152*G+.0722*B);weight+=m;}return {data:d,mean:weight?sum/weight:160,mask};}
 let l=c.width,r=0,t=c.height,b=0,sum=0,count=0;
 for(let y=0;y<c.height;y++)for(let z=0;z<c.width;z++){
 const i=(y*c.width+z)*4;
