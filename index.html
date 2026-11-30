@@ -340,7 +340,15 @@ box.append(head,row,visual,advice);$('harmonies').append(box);
 harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');
 }
 document.querySelectorAll('input[name="display"]').forEach(r=>r.onchange=()=>{if(current)show(current)});
-$('universe').onchange=()=>{pieces();if(current)show(current)};
+$('universe').onchange=()=>{
+ pieces();analysisRequest++;current=null;
+ const img=$('preview');img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute('src');
+ if(url){URL.revokeObjectURL(url);url=null;}
+ $('photo').value='';$('results').hidden=true;
+ $('colors').replaceChildren();$('selected').replaceChildren();$('harmonies').replaceChildren();
+ $('harmonies').style.minHeight='';$('harmonies').removeAttribute('aria-busy');
+ $('status').textContent='Importe une photo pour commencer une nouvelle analyse.';
+};
 $('piece').onchange=()=>{if(current)show(current)};
 $('photo').onchange=function(){
 if(!this.files[0])return;
