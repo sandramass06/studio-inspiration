@@ -4,7 +4,7 @@ Branche autorisée : integration/quota-isole uniquement. Aucun merge, aucune pro
 
 ## File de travail
 - [x] Prouver une écriture GitHub depuis une exécution programmée : créer docs/preuve-autonomie-fr.md avec date UTC, SHA de départ et résultat du contrôle de branche. Vérifier par relecture.
-- [ ] Vérifier CI du dernier commit et corriger uniquement les régressions nécessaires.
+- [x] Vérifier CI du dernier commit et corriger uniquement les régressions nécessaires. CI PR verte au SHA 9ba569e ; aucune régression observée.
 - [ ] Inventorier les visuels Mode existants : 36 références de fichiers recensées, contrôle visuel et dédoublonnage par contenu restant.
 - [x] Préparer le registre des 60 modèles femme et 60 homme : docs/catalogue-mode-production.json, commit 062a101a666069dd0040d254b30b4908c24a919c. 120 références planifiées, aucune image nouvelle validée.
 - [ ] Intégrer uniquement les images réelles disponibles, vérifiées et autorisées ; privilégier Canva IA sans frais. Si transfert impossible, passer à une autre tâche.
@@ -27,3 +27,10 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 - Écriture autonome réussie et relue : `docs/preuve-autonomie-fr.md`, commit `461e2c6eb7cc68558ee329e13617281c7147b85f`, blob `0096ed4e1d7f5ccf10f978c19f2e6bb47bf98f82`.
 - Dernier commit de départ : `4264fad04ba0bacb34d201eada7cf8dc104b7e86` (environnement Canva isolé). Transfert Canva toujours non prouvé ; Codex a également signalé l’absence de source originale accessible.
 - Prochaine tâche : vérifier la CI du dernier commit, sans déclencher de job au coût incertain.
+
+## Session du 01/12/2026 — contrôle CI
+- HEAD lu via connecteur : `9ba569ede5eda82431493aa1ac50a12c8a9e197f` (flux-pilot.yml). Statuts classiques vides ; le connecteur des runs ne retourne que les runs pull_request.
+- CI Isolated endpoint smoke, run 46479265231, job 142061822055 : succès. Logs relus : checkout du merge de test 4c82257 incluant le HEAD, CORS et refus anonyme OK, 7/7 tests quota, 6/6 tests supplémentaires, suites quatre univers/personnalisation et pilote navigateur réussies selon les étapes du job. Aucun correctif nécessaire.
+- Canva image staging, run 46479265234 : validation synthétique réussie, job import ignoré. Aucun transfert réel démontré.
+- FLUX pilot : résultat push non accessible via le connecteur des runs limité aux PR ; aucune génération ni récupération d'artefact confirmée. Aucun nouveau job déclenché, aucun secret modifié.
+- Prochaine tâche : inventaire des 36 références Mode, contrôle des fichiers et dédoublonnage par contenu ; distinguer validation technique et visuelle.
