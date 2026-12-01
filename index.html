@@ -374,15 +374,19 @@ box.append(head,row,visual,advice);$('harmonies').append(box);
 harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');
 }
 document.querySelectorAll('input[name="display"]').forEach(r=>r.onchange=()=>{if(current)show(current)});
-$('universe').onchange=()=>{
- pieces();analysisRequest++;current=null;
+function resetAtelier(){
+ analysisRequest++;current=null;
  const img=$('preview');img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute('src');
  if(url){URL.revokeObjectURL(url);url=null;}
+ for(const prepared of downloadUrls)URL.revokeObjectURL(prepared);downloadUrls.clear();
+ canvas.width=0;
  $('photo').value='';$('results').hidden=true;
  $('colors').replaceChildren();$('selected').replaceChildren();$('harmonies').replaceChildren();
  $('harmonies').style.minHeight='';$('harmonies').removeAttribute('aria-busy');
  $('status').textContent='Importe une photo pour commencer une nouvelle analyse.';
-};
+}
+$('universe').onchange=()=>{pieces();resetAtelier();};
+document.addEventListener('studio-account-reset',resetAtelier);
 $('piece').onchange=()=>{if(current)show(current)};
 $('photo').onchange=function(){
 if(!this.files[0])return;
@@ -775,6 +779,7 @@ const universe=$('universe').value;const title=box.querySelector('strong')?.text
     ctx.font='26px Georgia';
     ctx.fillText(universe==='mode'?'Ma tenue personnalisée':'Mon inspiration personnalisée',image.width/2,105);
     ctx.drawImage(canvas,0,140);
+    if(!box.isConnected)return;
     if(cloud){const small=document.createElement('canvas');const scale=Math.min(1,2400/Math.max(image.width,image.height));small.width=Math.round(image.width*scale);small.height=Math.round(image.height*scale);small.getContext('2d').drawImage(image,0,0,small.width,small.height);let encoded=small.toDataURL('image/jpeg',.96);for(const quality of [.92,.88,.84]){if(encoded.length<=2800000)break;encoded=small.toDataURL('image/jpeg',quality);}if(encoded.length>2800000)throw Error('image_too_large');await window.studioSaveInspiration(universe,title,encoded);alert('Inspiration enregistrée dans ton compte.');return;}
     const blob=await new Promise(resolve=>image.toBlob(resolve,'image/png'));
     if(!blob)throw Error('export_failed');
@@ -808,11 +813,13 @@ show=async function(h){
   document.querySelectorAll('.harmony').forEach((box,i)=>{
     if(box.querySelector('.enregistrer-tenue'))return;
     const style='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:14px;border-radius:12px;cursor:pointer;';
-    const save=document.createElement('button');
-    save.type='button';save.className='sauvegarder-inspiration';save.innerHTML=inspirationHeart;
-    save.style.cssText=style+'border:1px solid #756653;background:#756653;color:white;';
-    save.onclick=()=>enregistrerTenue(box,i,true);
-    box.appendChild(save);
+    if(typeof window.studioSaveInspiration==='function'){
+     const save=document.createElement('button');
+     save.type='button';save.className='sauvegarder-inspiration';save.innerHTML=inspirationHeart;
+     save.style.cssText=style+'border:1px solid #756653;background:#756653;color:white;';
+     save.onclick=()=>enregistrerTenue(box,i,true);
+     box.appendChild(save);
+    }
     const bouton=document.createElement('button');
     bouton.type='button';bouton.className='enregistrer-tenue';bouton.innerHTML=inspirationDownload;
     bouton.style.cssText=style+'border:1px solid #756653;background:transparent;color:#51463b;';
@@ -869,6 +876,7 @@ roles=function(style){
 if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole.studio-inspiration-test.pages.dev'].includes(location.origin)||['localhost','127.0.0.1'].includes(location.hostname)){
  const shoppingModule=Promise.all([import('./recommendation-core.mjs'),import('./personalization-core.mjs'),import('./look-core.mjs')]).catch(()=>null);
  const decorReferences=[];
+ let decorAccountRevision=0;
  const decorForm=document.createElement('fieldset');decorForm.className='studio-shopping';decorForm.hidden=true;
  const decorLegend=document.createElement('legend');decorLegend.textContent='Objets déjà présents dans la pièce';decorForm.append(decorLegend);
  const category=document.createElement('select');category.setAttribute('aria-label','Catégorie de l’objet');
@@ -895,6 +903,12 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
   }
   decorForm.dispatchEvent(new Event('referenceschange'));
  };
+ document.addEventListener('studio-account-reset',()=>{
+  decorAccountRevision++;
+  for(const ref of decorReferences)if(ref.url)URL.revokeObjectURL(ref.url);
+  decorReferences.length=0;
+  file.value='';refsStatus.textContent='';refreshReferences();
+ });
  add.onclick=async()=>{
   if(decorReferences.length>=6){refsStatus.textContent='Tu peux ajouter jusqu’à six objets.';return;}
   const photo=file.files[0];
@@ -902,15 +916,19 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
    refsStatus.textContent='Choisis une image JPEG, PNG, WebP, GIF ou AVIF de 10 Mo maximum.';return;
   }
   const selectedCategory=category.value;
+  const accountRevision=decorAccountRevision;
   const objectUrl=photo?URL.createObjectURL(photo):null;
   if(objectUrl){
    add.disabled=true;
    try{
     const image=new Image();image.src=objectUrl;await image.decode();
    }catch{
-    URL.revokeObjectURL(objectUrl);refsStatus.textContent='Cette photo ne peut pas être lue.';return;
+    URL.revokeObjectURL(objectUrl);
+    if(accountRevision===decorAccountRevision)refsStatus.textContent='Cette photo ne peut pas être lue.';
+    return;
    }finally{add.disabled=false;}
   }
+  if(accountRevision!==decorAccountRevision){if(objectUrl)URL.revokeObjectURL(objectUrl);return;}
   decorReferences.push({category:selectedCategory,url:objectUrl});
   file.value='';refsStatus.textContent='Objet ajouté.';refreshReferences();
  };
@@ -994,7 +1012,7 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
     function setLabel(entry,category,variant=''){
      const {item,check}=entry;
      item.category=display(category);item.variant=variant;
-     const label=[item.category,variant].filter(Boolean).join(' · ');
+     const label=variant?item.category+' · recherche : '+variant:item.category;
      item.tile.children[1].textContent=label;
      item.line.firstChild.textContent=label+' : '+item.colorName;
      if(entry.keepLabel)entry.keepLabel.textContent=' '+item.category;

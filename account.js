@@ -53,7 +53,8 @@ async function validate(){
  });
 }
 function hide(){freeQuota=null;renderQuota(null);quotaStatus.hidden=true;clearInspirationDownloads();el("inspirations-open").hidden=true;el("inspirations").hidden=true;el("inspirations-list").replaceChildren();buy.hidden=true;enter.hidden=true;atelier.hidden=true;}
-function guest(message='Connecte-toi pour retrouver tes achats.'){hide();form.hidden=false;form.querySelector('button').disabled=false;logout.hidden=true;el('account-email-label').textContent='';say(message);diag('Session absente');}
+function resetAtelier(){document.dispatchEvent(new Event('studio-account-reset'));}
+function guest(message='Connecte-toi pour retrouver tes achats.'){hide();resetAtelier();form.hidden=false;form.querySelector('button').disabled=false;logout.hidden=true;el('account-email-label').textContent='';say(message);diag('Session absente');}
 async function access(){
  hide();form.hidden=true;logout.hidden=false;el('account-email-label').textContent=user.email||'';
  say('Vérification de tes accès…');
@@ -105,7 +106,16 @@ async function start(){
  if(url.searchParams.get('payment')==='success'&&atelier.hidden)say('Confirmation du paiement en attente. Actualise cette page dans quelques instants.');
  if(returning||url.searchParams.has('payment'))el('compte').scrollIntoView();
 }
-window.addEventListener('storage',e=>{if(e.key===key&&!busy){validate().then(u=>{user=u;return u?access():guest();}).catch(failure);}});
+window.addEventListener('storage',e=>{
+ if(e.key!==key||busy)return;
+ const previousAccount=user?.id;
+ validate().then(active=>{
+  user=active;
+  if(!active)return guest();
+  if(active.id!==previousAccount)resetAtelier();
+  return access();
+ }).catch(failure);
+});
 start().catch(failure);
 
 window.studioAnalyze=async(h,universe,rotationTenues)=>{
@@ -137,6 +147,6 @@ const libraryButton='display:inline-flex;align-items:center;justify-content:cent
 function libraryIcon(type){const paths={eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'};return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[type]+'</svg>';}
 let libraryRequest=0;
 async function librarySession(){const u=await validate();if(!u)throw Error('auth');return {u,token:session.access_token};}
-window.studioSaveInspiration=async(universe,title,image)=>{if(isolated)throw Error('library_not_enabled');const {u,token}=await librarySession();await api('/rest/v1/studio_inspirations',{method:'POST',token,body:{user_id:u.id,universe,title,image}});window.studioTrack?.('inspiration_saved',universe);if(!library.hidden)await loadLibrary();};
+if(!isolated)window.studioSaveInspiration=async(universe,title,image)=>{const {u,token}=await librarySession();await api('/rest/v1/studio_inspirations',{method:'POST',token,body:{user_id:u.id,universe,title,image}});window.studioTrack?.('inspiration_saved',universe);if(!library.hidden)await loadLibrary();};
 async function loadLibrary(){const n=++libraryRequest;clearInspirationDownloads();list.replaceChildren();message.textContent='Chargement…';try{const {u,token}=await librarySession();const rows=await api('/rest/v1/studio_inspirations?select=id,universe,title,created_at&order=created_at.desc&limit=100'+(filter.value?'&universe=eq.'+encodeURIComponent(filter.value):''),{token});if(n!==libraryRequest||library.hidden||read()?.access_token!==token)return;message.textContent=rows.length?'':'Aucune inspiration enregistrée.';for(const row of rows){const card=document.createElement('div');card.className='harmony';const title=document.createElement('strong');title.textContent=row.title+' — '+({mode:'Mode',deco:'Décoration',beaute:'Maquillage',bijoux:'Bijoux'}[row.universe]);card.append(title);const date=document.createElement('p');date.textContent='Enregistrée le '+new Date(row.created_at).toLocaleDateString('fr-FR');date.style.cssText='font-size:13px;color:#756653;margin:6px 0 14px;';card.append(date);const view=document.createElement('button');view.innerHTML=libraryIcon('eye')+' Consulter';view.style.cssText=libraryButton+'background:#756653;color:white;';view.onclick=async()=>{try{const {token}=await librarySession();const data=await api('/rest/v1/studio_inspirations?select=image&id=eq.'+encodeURIComponent(row.id),{token});if(library.hidden||!data[0]||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data[0].image))return;const img=document.createElement('img');img.src=data[0].image;img.style.cssText='display:block;width:100%;height:auto;border-radius:12px;margin-top:16px;';const a=document.createElement('a');a.className='cta';a.href=inspirationDownloadUrl(data[0].image);a.download='Studio-Inspiration.jpg';a.innerHTML=libraryIcon('download')+' Télécharger l’image';a.style.cssText=libraryButton+'background:transparent;color:#51463b;text-decoration:none;margin-top:12px;';card.append(img,a);view.disabled=true;}catch{message.textContent='Consultation impossible.';}};const del=document.createElement('button');del.innerHTML=libraryIcon('trash')+' Supprimer';del.style.cssText=libraryButton+'background:transparent;color:#80534c;border-color:#cbb5ac;';del.onclick=async()=>{if(!confirm('Supprimer cette inspiration ?'))return;try{const {token}=await librarySession();await api('/rest/v1/studio_inspirations?id=eq.'+encodeURIComponent(row.id),{method:'DELETE',token});await loadLibrary();}catch{message.textContent='Suppression impossible.';}};const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;';actions.append(view,del);card.append(actions);list.append(card);}}catch{if(n===libraryRequest)message.textContent='Chargement impossible. Réessaie.';}}
 el('inspirations-open').onclick=()=>{library.hidden=false;library.scrollIntoView({block:'start'});loadLibrary();};filter.onchange=loadLibrary;

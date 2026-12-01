@@ -81,6 +81,20 @@ try {
  assert.match(url.searchParams.get('q'),/Plaid.*Maille.*décoration intérieure/);
  assert.deepEqual(JSON.parse(await harmony.getAttribute('data-palette')),['#a67667','#27598d','#913e5c','#d0bdad']);
  console.log('Atelier décoration : sélection Plaid, canvas masqué, requête shopping et palette préservée.');
+ assert.equal(await harmony.getByRole('button',{name:'Ajouter à mes inspirations'}).count(),0);
+ assert.equal(await harmony.getByRole('button',{name:'Télécharger l’image'}).count(),1);
+ const references=page.getByRole('group',{name:'Objets déjà présents dans la pièce'});
+ await references.getByLabel('Catégorie de l’objet').selectOption('Tapis');
+ await references.getByLabel('Photo facultative de cet objet').setInputFiles('assets/test/pilot-shirt.png');
+ await references.getByRole('button',{name:'Ajouter cet objet'}).click();
+ const savedPhoto=harmony.locator('[data-decor-reference] img');
+ await savedPhoto.waitFor();
+ const photoUrl=await savedPhoto.getAttribute('src');
+ await page.evaluate(()=>document.dispatchEvent(new Event('studio-account-reset')));
+ assert.equal(await page.locator('#harmonies .harmony').count(),0);
+ assert.equal(await references.getByRole('button',{name:'Retirer Tapis'}).count(),0);
+ assert.equal(await page.evaluate(url=>fetch(url).then(()=>false,()=>true),photoUrl),true);
+ console.log('Atelier isolé : sauvegarde cloud masquée, export proposé et photos libérées à la réinitialisation du compte.');
 
  if(process.env.DECOR_PROOF){
   await page.goto('http://127.0.0.1:4173/#proof');
