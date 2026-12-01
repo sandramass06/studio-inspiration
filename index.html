@@ -1010,13 +1010,18 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
      if(!canUpdate())return;
      const version=++revision;
      const values=selects.map(select=>select.value).filter(Boolean);
-     const next=personalization.composeInspiration({universe,slots:originals,available,existing:occupied(),criteria:values});
-     const plans=await Promise.all(links.map(async (entry,index)=>{
+     const kept=links.filter(entry=>entry.keep?.checked);
+     const flexible=links.filter(entry=>!entry.keep?.checked);
+     const next=personalization.composeInspiration({
+      universe,slots:flexible.map(entry=>originals[Number(entry.item.id)-1]),available,
+      existing:[...occupied(),...kept.map(entry=>canonical(entry.item.category))],criteria:values
+     });
+     const plans=await Promise.all(flexible.map(async (entry,index)=>{
       const category=next[index];
       const change=category&&category!==canonical(entry.item.category);
       return {entry,category,change,canvas:change?await prepare(entry.item,category):null};
      }));
-     if(!canUpdate()||version!==revision)return;
+     if(!canUpdate()||version!==revision||links.some(entry=>Boolean(entry.keep?.checked)!==kept.includes(entry)))return;
      if(plans.some(plan=>plan.change&&!plan.canvas)){
       for(const {entry} of plans){
        if(!occupied().includes(canonical(entry.item.category)))continue;
@@ -1035,9 +1040,6 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
       link.parentElement.hidden=!visible||Boolean(entry.keep?.checked);
       check.disabled=!visible||Boolean(entry.keep?.checked);
       if(change){
-       if(entry.keep?.checked){
-        entry.keep.checked=false;entry.keep.dispatchEvent(new Event('change'));
-       }
        item.tile.firstElementChild.replaceChildren(canvas);setLabel(entry,category);changes++;
       }
       if(universe==='beaute'){

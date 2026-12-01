@@ -64,9 +64,14 @@ try {
  const harmony=page.locator('#harmonies .harmony').first();
  const shopping=harmony.locator('details').filter({hasText:'Rechercher des articles similaires'});
  await shopping.locator('summary').click();
+ const keep=shopping.getByRole('group',{name:/Je conserve/}).getByRole('checkbox').first();
+ await keep.check();
+ const keptLabel=await harmony.locator('.advice .studio-kept').textContent();
  await shopping.getByLabel('Matière',{exact:true}).selectOption('Maille');
  await shopping.getByRole('button',{name:'Appliquer à la composition'}).click();
  await shopping.getByText('Composition actualisée.').waitFor();
+ assert.ok(await keep.isChecked());
+ assert.equal(await harmony.locator('.advice .studio-kept').textContent(),keptLabel);
  const plaid=harmony.locator('.visual > div').filter({hasText:'Plaid'});
  assert.equal(await plaid.locator('canvas').count(),1);
  const link=shopping.getByRole('link',{name:/Plaid.*Maille/});
