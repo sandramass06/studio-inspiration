@@ -43,15 +43,14 @@ async function locked(fn){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
  try{return await navigator.locks.request(key,{signal:controller.signal},()=>{clearTimeout(timer);return fn();});}finally{clearTimeout(timer);}
 }
-async function validate(){
- return locked(async()=>{
+async function validateSession(){
  session=read();if(!session)return null;
  try{return await api('/auth/v1/user',{token:session.access_token});}
  catch(e){if(e.status!==401&&e.status!==403)throw e;}
  try{store(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token}}));return await api('/auth/v1/user',{token:session.access_token});}
  catch(e){if([400,401,403].includes(e.status)){clear();return null;}throw e;}
- });
 }
+function validate(){return locked(validateSession);}
 function hide(){freeQuota=null;renderQuota(null);quotaStatus.hidden=true;clearInspirationDownloads();el("inspirations-open").hidden=true;el("inspirations").hidden=true;el("inspirations-list").replaceChildren();buy.hidden=true;enter.hidden=true;atelier.hidden=true;}
 function resetAtelier(){document.dispatchEvent(new Event('studio-account-reset'));}
 function guest(message='Connecte-toi pour retrouver tes achats.'){hide();resetAtelier();form.hidden=false;form.querySelector('button').disabled=false;logout.hidden=true;el('account-email-label').textContent='';say(message);diag('Session absente');}
@@ -90,7 +89,18 @@ enter.onclick=e=>{if(openUniverse(selectedUniverse))e.preventDefault();};
 form.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const b=form.querySelector('button');b.disabled=true;
  try{await api('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname+'?auth_return=1'),{method:'POST',body:{email:el('account-email').value.trim(),create_user:true}});window.studioTrack?.('login_link_requested');say('Consulte ta boîte e-mail pour te connecter.');}
  catch(e){say(e.status===429?'Trop de demandes. Patientez avant de réessayer.':'Envoi indisponible. Réessayez.');}finally{busy=false;b.disabled=false;}};
-logout.onclick=async()=>{if(busy)return;busy=true;try{await locked(async()=>{const s=read();if(s)await api('/auth/v1/logout?scope=local',{method:'POST',token:s.access_token});clear();});guest();}catch{say('Déconnexion impossible. Réessayez.');}finally{busy=false;}};
+logout.onclick=async()=>{
+ if(busy)return;
+ busy=true;
+ try{
+  await locked(async()=>{
+   if(await validateSession())await api('/auth/v1/logout?scope=local',{method:'POST',token:session.access_token});
+   clear();
+  });
+  guest();
+ }catch{say('Déconnexion impossible. Réessayez.');}
+ finally{busy=false;}
+};
 buy.onclick=async()=>{if(busy||!test)return;busy=true;buy.disabled=true;try{user=await validate();if(!user){guest();return;}const data=await api('/functions/v1/checkout',{method:'POST',body:{},token:session.access_token});window.studioTrack?.('checkout_started');location.assign(checkoutUrl(data.url));}catch{say('Paiement indisponible. Réessayez.');}finally{busy=false;buy.disabled=false;}};
 async function start(){
  hide();form.querySelector('button').disabled=true;diag('Vérification de la connexion');
