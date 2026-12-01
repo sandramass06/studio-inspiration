@@ -16,7 +16,7 @@ Deno.serve(async req=>{
  const {data:{user},error}=await db.auth.getUser(auth.slice(7));if(error||!user?.email_confirmed_at)return reply({},401);
  const existing=await db.from('entitlements').select('active').eq('user_id',user.id).eq('product','studio-full').maybeSingle();
  if(existing.error)return reply({},503);if(existing.data?.active)return reply({error:'already_owned'},409);
- const session=await stripe.checkout.sessions.create({mode:'payment',line_items:[{price:Deno.env.get('STRIPE_PRICE_ID')!,quantity:1}],customer_email:user.email,client_reference_id:user.id,metadata:{user_id:user.id,product:'studio-full'},success_url:origin+'/?payment=success',cancel_url:origin+'/?payment=cancel'});
+ const session=await stripe.checkout.sessions.create({mode:'payment',line_items:[{price:Deno.env.get('STRIPE_PRICE_ID')!,quantity:1}],customer_email:user.email,client_reference_id:user.id,metadata:{user_id:user.id,product:'studio-full'},payment_intent_data:{metadata:{user_id:user.id,product:'studio-full'}},success_url:origin+'/?payment=success',cancel_url:origin+'/?payment=cancel'});
  return reply({url:session.url});
  }catch{return reply({},503);}
 });
