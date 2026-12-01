@@ -5,7 +5,7 @@ Branche autorisée : integration/quota-isole uniquement. Aucun merge, aucune pro
 ## File de travail
 - [x] Prouver une écriture GitHub depuis une exécution programmée : créer docs/preuve-autonomie-fr.md avec date UTC, SHA de départ et résultat du contrôle de branche. Vérifier par relecture.
 - [x] Vérifier CI du dernier commit et corriger uniquement les régressions nécessaires. CI PR verte au SHA 9ba569e ; aucune régression observée.
-- [ ] Inventorier les visuels Mode existants : 36 références de fichiers recensées, contrôle visuel et dédoublonnage par contenu restant.
+- [ ] Inventorier les visuels Mode existants : 36 références présentes, 30 contenus distincts, 6 doublons exacts ; contrôle visuel et droits restant.
 - [x] Préparer le registre des 60 modèles femme et 60 homme : docs/catalogue-mode-production.json, commit 062a101a666069dd0040d254b30b4908c24a919c. 120 références planifiées, aucune image nouvelle validée.
 - [ ] Intégrer uniquement les images réelles disponibles, vérifiées et autorisées ; privilégier Canva IA sans frais. Si transfert impossible, passer à une autre tâche.
 - [ ] Vérifier la personnalisation et les tests des quatre univers.
@@ -34,3 +34,53 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 - Canva image staging, run 46479265234 : validation synthétique réussie, job import ignoré. Aucun transfert réel démontré.
 - FLUX pilot : résultat push non accessible via le connecteur des runs limité aux PR ; aucune génération ni récupération d'artefact confirmée. Aucun nouveau job déclenché, aucun secret modifié.
 - Prochaine tâche : inventaire des 36 références Mode, contrôle des fichiers et dédoublonnage par contenu ; distinguer validation technique et visuelle.
+
+## Session du 01/12/2026 — inventaire Mode
+- Arbre Git complet non tronqué au HEAD `adfdc83e7f0d752d471382613ae94a57af198061` : 36/36 références présentes, 30 contenus distincts par SHA Git, 6 copies exactes redondantes. 66349742 octets référencés, 54553567 octets uniques.
+- Paires de doublons exacts (aucune suppression) :
+  - `Bottines.png` = `file_00000000cae08210808e7d36520decf5.png` ; SHA `f87f876ce6a0b28d2ca683624fcca989d03c94d1`
+  - `Debardeur.png` = `file_00000000c80482108a94fdd2c8114903.png` ; SHA `d02659d2ac1cb2aefe7d4681ca999d475468f0e1`
+  - `Mocassins.png` = `file_000000005d48821087e5c1a5e1425751.png` ; SHA `fd3adb517aec8223099c8de141b0ef3b63a71377`
+  - `Sac bandoulière.png` = `file_00000000f3248210a3436ef2caa3663e.png` ; SHA `c41e248e8e8a4b8c11375c0b2bedbd020d16b478`
+  - `Teeshirt.png` = `file_00000000602c8210a1a66d054fe1806d.png` ; SHA `1ef071148861477c933c45612cdcd44a7762c518`
+  - `Veste.png` = `file_000000005e988210bccaf268ab607ef9.png` ; SHA `b8742aa52da66a0e7c7b2d7cf00dc2dc06111061`
+- Inventaire par fichier (octets, SHA Git ; présence uniquement, pas de validation visuelle ni de droits) :
+  - `Cardigan.png` : 2226451 ; `5cd6f0c13ab6ee17dc96cf465154d91a7f9ba1b2`
+  - `Bottines.png` : 2097422 ; `f87f876ce6a0b28d2ca683624fcca989d03c94d1`
+  - `Debardeur.png` : 1742614 ; `d02659d2ac1cb2aefe7d4681ca999d475468f0e1`
+  - `Mocassins.png` : 1859961 ; `fd3adb517aec8223099c8de141b0ef3b63a71377`
+  - `Sac bandoulière.png` : 2585014 ; `c41e248e8e8a4b8c11375c0b2bedbd020d16b478`
+  - `Teeshirt.png` : 1599992 ; `1ef071148861477c933c45612cdcd44a7762c518`
+  - `Veste.png` : 1911172 ; `b8742aa52da66a0e7c7b2d7cf00dc2dc06111061`
+  - `file_000000000c088210ac16f1f22d431561.png` : 1675724 ; `e1be33c404d4d48116a14183206f42aa478fc9bb`
+  - `file_000000000cc88210b34c9132d92d9bca.png` : 1618510 ; `6fc6d09476c41feab4f43ea6465af21beb9fab9e`
+  - `file_0000000016bc821098a5a9f8046e6006.png` : 1474601 ; `04b85c83c793cfcfd0c35df963e52c656dad0711`
+  - `file_0000000038bc8210b1e61edd08e0c822.png` : 1289920 ; `01e12107f65654cdaba7836daae7dc8d376ce4a0`
+  - `file_000000005d48821087e5c1a5e1425751.png` : 1859961 ; `fd3adb517aec8223099c8de141b0ef3b63a71377`
+  - `file_000000005e988210bccaf268ab607ef9.png` : 1911172 ; `b8742aa52da66a0e7c7b2d7cf00dc2dc06111061`
+  - `file_00000000602c8210a1a66d054fe1806d.png` : 1599992 ; `1ef071148861477c933c45612cdcd44a7762c518`
+  - `file_0000000063488210b3e7e30044049efd.png` : 1835755 ; `a3795615a11cc0e974704ed2d61c1bb10df99de2`
+  - `file_0000000073088210bfcc31e391173203.png` : 1841517 ; `1588d297ef3ab61e9d2d3e9128faba3fe354ecf4`
+  - `file_00000000774082109a5b8dfb11d0ff30.png` : 1852050 ; `cc83daae45bf7f43dc2177d4301efc58032af350`
+  - `file_000000007dc08210bc3f854bf034cabc.png` : 1874310 ; `08f81d54cd28934320fb98527d4a6b2519d48970`
+  - `file_000000008d7082108aa74234060f45e2.png` : 1758035 ; `d9ada16d9d3496522efd238117034015e45a6c16`
+  - `file_00000000918482108f3a1ab38cf96688.png` : 1425880 ; `6f99302624dce8af4693cd786e8cb018310da1b7`
+  - `file_0000000097f08210aa29a6f302c8a4dd.png` : 1263262 ; `c199722317adf51f4c5abd61976090eec488536e`
+  - `file_0000000098e48210b53b6381167e9988.png` : 2097229 ; `133acad2caabd041d2e859f17d651a86aa71598c`
+  - `file_00000000a12c8210983485cadbc712fb.png` : 1608277 ; `2925b4153ccac14646725198c780e537ccd604c4`
+  - `file_00000000b3a08210bb42986a0841c7f2.png` : 1915855 ; `e223e0ed227c02ec91fe50ece3f71662d8fc252f`
+  - `file_00000000b5e08210902b84d5d05a1913.png` : 1636171 ; `cc135c149a02fcd210183bb510022f3e32e878a5`
+  - `file_00000000b9408210b1f218fdff1c4dab.png` : 1678701 ; `1f66b2850175c9dc97617e815182f211aefa02f3`
+  - `file_00000000c3948210abe5c7fac8bd3818.png` : 2221593 ; `2bb14c78aa98ab0dd7e8b104d2f2ec0fe396e394`
+  - `file_00000000c80482108a94fdd2c8114903.png` : 1742614 ; `d02659d2ac1cb2aefe7d4681ca999d475468f0e1`
+  - `file_00000000c96c8210b627f445de58132d.png` : 1190360 ; `19fc1dbb9b99f9b28a471c6cf2ed2f8b5e46a793`
+  - `file_00000000cae08210808e7d36520decf5.png` : 2097422 ; `f87f876ce6a0b28d2ca683624fcca989d03c94d1`
+  - `file_00000000d0d08210b4bf5483bdf8c998.png` : 1853801 ; `0e9b12ba713057520c00d3b64f6211b0b6aa0ff8`
+  - `file_00000000d39882108187e6fcc471c50d.png` : 2381263 ; `cb062c81a205fbcf09de032165c8908d1a9c998c`
+  - `file_00000000d66c821095d4d1be60844700.png` : 1585220 ; `e41536a889850a06a87752864060a939c0c126a3`
+  - `file_00000000d6bc8210af2e6f7929f20ea7.png` : 3282909 ; `f9f9dec5f062089184e19f0d6afa23a1ff0fa606`
+  - `file_00000000eb54821097c63b6e3a6fa353.png` : 1169998 ; `1ea2cb564e46c50547d4ca26d8fc61c1c99bb6b4`
+  - `file_00000000f3248210a3436ef2caa3663e.png` : 2585014 ; `c41e248e8e8a4b8c11375c0b2bedbd020d16b478`
+- Contrôle visuel, dimensions, décodage et droits restent à vérifier ; aucun modèle ajouté ni fichier supprimé. Ne pas confondre contenus distincts et modèles commercialisables.
+- FLUX : tentative de lecture directe des runs du workflow refusée par le connecteur (HTTP 400, endpoint non autorisé). Aucun job relancé. Les quatre workflows existants ont été lus : aucun push sur ce fichier de documentation ne correspond à leurs déclencheurs.
+- Prochaine tâche : obtenir des octets image vérifiables pour le contrôle visuel et les droits, ou passer aux vérifications de personnalisation si bloqué.
