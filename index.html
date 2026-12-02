@@ -1186,5 +1186,17 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
  };
 }
 </script>
-<script type="module" src="./analytics.js"></script><script type="module" src="./account.js?v=finalisation-v1"></script></body>
+<script type="module" src="./analytics.js"></script><script type="module" src="./account.js?v=finalisation-v1"></script><script>
+if (['studio-inspiration-test.pages.dev','localhost','127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('mode-preview')==='1') {
+ const preview=document.createElement('section');preview.style.cssText='max-width:1000px;margin:24px auto;padding:16px;background:#faf7f2';
+ const heading=document.createElement('h2');heading.textContent='Catalogue Mode — aperçu de test';preview.append(heading);
+ const models=[['Blouse manches ballon','femme-006'],['Jupe plissée','femme-025'],['Robe midi','femme-029'],['Pantalon cargo homme','homme-023'],['Bomber homme','homme-036']];
+ const color=document.createElement('input');color.type='color';color.value='#345a78';color.setAttribute('aria-label','Couleur de test');preview.append(color);
+ const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px';preview.append(grid);
+ for(const [label,id] of models){ids[label]=id;modeFiles.push({name:'assets/'+id+'.webp'});}
+ async function render(){grid.replaceChildren();for(const [label,id] of models){const card=document.createElement('article');const title=document.createElement('h3');title.textContent=label;const original=document.createElement('img');original.src='assets/'+id+'.webp';original.alt=label;original.style.cssText='width:100%;height:180px;object-fit:contain;background:white';const holder=document.createElement('div');holder.className='holder';card.append(title,original,holder);grid.append(card);await drawPhoto(label,color.value,holder);}}
+ color.addEventListener('change',render);document.body.append(preview);render();
+}
+</script>
+</body>
 </html>
