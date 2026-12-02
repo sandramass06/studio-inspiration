@@ -1187,7 +1187,7 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
 }
 </script>
 <script type="module" src="./analytics.js"></script><script type="module" src="./account.js?v=finalisation-v1"></script><script>
-if (['studio-inspiration-test.pages.dev','localhost','127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('mode-preview')==='1') {
+if ((['studio-inspiration-test.pages.dev','localhost','127.0.0.1'].includes(location.hostname)||location.hostname.endsWith('.studio-inspiration-test.pages.dev')) && new URLSearchParams(location.search).get('mode-preview')==='1') {
  const preview=document.createElement('section');preview.style.cssText='max-width:1000px;margin:24px auto;padding:16px;background:#faf7f2';
  const heading=document.createElement('h2');heading.textContent='Catalogue Mode — aperçu de test';preview.append(heading);
  const models=[["T-shirt col rond — femme","femme-001"],["T-shirt col V — femme","femme-002"],["Chemisier fluide — femme","femme-004"],["Blouse manches ballon — femme","femme-006"],["Pull col roulé — femme","femme-008"],["Cardigan long — femme","femme-011"],["Jupe plissée — femme","femme-025"],["Robe midi — femme","femme-029"],["T-shirt col rond — homme","homme-001"],["Polo piqué — homme","homme-003"],["Chemise Oxford — homme","homme-005"],["Pull col rond — homme","homme-010"],["Sweat capuche — homme","homme-015"],["Pantalon cargo — homme","homme-023"],["Bomber — homme","homme-036"]];
