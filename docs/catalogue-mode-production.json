@@ -1123,8 +1123,8 @@
       "audience": "homme",
       "category": "vestes",
       "name": "Veste workwear",
-      "status": "planned",
-      "asset": null,
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-038.webp",
       "mask": null,
       "rights": "unverified"
     },
@@ -1133,8 +1133,8 @@
       "audience": "homme",
       "category": "vestes",
       "name": "Veste matelassée",
-      "status": "planned",
-      "asset": null,
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-039.webp",
       "mask": null,
       "rights": "unverified"
     },
@@ -1143,8 +1143,8 @@
       "audience": "homme",
       "category": "vestes",
       "name": "Imperméable",
-      "status": "planned",
-      "asset": null,
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-040.webp",
       "mask": null,
       "rights": "unverified"
     },
