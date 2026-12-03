@@ -12,3 +12,10 @@ assert.equal(shoppingSearch({color:'bleu'}),null);
 assert.equal(shoppingSearch({category:'chemise',color:'bleu marine'}).query,'chemise bleu marine');
 assert.equal(shoppingSearch({category:'chemise'}).verifiedProduct,false);
 assert.equal(shoppingSearch({category:'a&b'}).url,'https://www.google.com/search?q=a%26b');
+
+const {personalizedShoppingSearch}=await import('../recommendation-core.mjs');
+for(const universe of ['mode','deco','beaute','bijoux']){
+ const result=personalizedShoppingSearch({category:'Article',color:'bleu',criteria:['Chic','Été'],universe});
+ assert.ok(result.query.includes('bleu'));assert.ok(result.query.includes('Été'));assert.ok(result.url.endsWith('&tbm=shop'));assert.equal(result.verifiedProduct,false);
+}
+assert.equal(personalizedShoppingSearch({color:'bleu'}),null);

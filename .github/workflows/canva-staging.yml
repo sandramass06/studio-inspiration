@@ -1,0 +1,42 @@
+name: Canva image staging
+on:
+  pull_request:
+    branches: [codex/finalisation-v1]
+    paths: ['scripts/canva_import.py', '.github/workflows/canva-staging.yml']
+  push:
+    branches: [integration/quota-isole]
+    paths: ['docs/canva-import-trigger.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging:
+    if: github.head_ref == 'integration/quota-isole' || ((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/integration/quota-isole')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow==12.1.1
+      - name: Validate synthetic image
+        env:
+          SELF_TEST: '1'
+        run: python scripts/canva_import.py
+  import:
+    if: github.ref == 'refs/heads/integration/quota-isole' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: canva-staging-isolated
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow==12.1.1
+      - name: Retrieve private Canva export
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+        env:
+          CANVA_EXPORT_URL: ${{ secrets.CANVA_EXPORT_URL }}
+        run: python scripts/canva_import.py
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+        with:
+          name: canva-staging-review
+          path: canva-staging.webp
+          retention-days: 1
