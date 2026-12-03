@@ -156,3 +156,5 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 - Mode : rotation différenciée par style et filtrage saisonnier/sportif des compléments selon la pièce de départ. Validation visuelle après correction en attente.
 
 - Validation locale Chromium du commit 586ef73 : 24 rendus, 96 canvas, zéro erreur JS, 47 articles distincts contre 29, 24 associations distinctes contre 20. Correction complémentaire testée localement sur 24 rendus : variation selon catégorie et exclusion sandales/espadrilles avec pull complémentaire. Auth et paiement distants non testés; moteur harmonies snapshot local. Ne pas répéter le premier test.
+
+- Mode : correction ciblée des palettes proches (distance RGB <55 entre compléments) et préservation des zones claires/sombres et contrastes des chaussures catalogue. Rendus après correction non encore vérifiés; aucun changement aux autres univers. Déploiement automatique évité.

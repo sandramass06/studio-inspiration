@@ -249,6 +249,7 @@ const key=n+'|'+h,cached=photoRenders.get(key);
 if(cached){const copy=document.createElement('canvas');copy.width=cached.width;copy.height=cached.height;copy.getContext('2d').drawImage(cached,0,0);msg.replaceWith(copy);return;}
 const c=document.createElement('canvas');
 c.width=src.width;c.height=src.height;
+const footwear=/ — (femme|homme)$/.test(n)&&/Baskets|Ballerines|Mocassins|Escarpins|Sandales|Bottines|Bottes|Espadrilles|Sneakers|Derbies|Richelieus|boots|Chaussures bateau/i.test(n);
 const target=rgb(h),light=.2126*target[0]+.7152*target[1]+.0722*target[2];
 const centers=target.map(v=>v*(light>220?.94:1));
 const jewel=['Bague','Collier','Bracelet','Boucles d’oreilles'].includes(n),shirt=n==='Chemisier';
@@ -266,7 +267,8 @@ mask=Math.max(0,Math.min(1,(r-b-5)/12));
 if(Math.min(r,g,b)<130&&r-g>20&&g-b>10)mask=0;
 }
 if((n==='Sac'||n==='Petit sac')&&Math.max(r,g,b)-Math.min(r,g,b)>25&&r>b+15)mask*=.15;
-const gain=jewel?(light<65?.22:.55):(shirt?(delta<0?.55:.20):(delta<0?(light<65?.35:.78):(light<65?.5:.4)));
+if(footwear){const lum=.2126*r+.7152*g+.0722*b; if(lum>225)mask*=Math.max(0,(250-lum)/25); if(lum<65)mask*=.35; if(Math.max(r,g,b)-Math.min(r,g,b)>22)mask*=.55;}
+const gain=footwear?(delta<0?.85:.65):jewel?(light<65?.22:.55):(shirt?(delta<0?.55:.20):(delta<0?(light<65?.35:.78):(light<65?.5:.4)));
 for(let j=0;j<3;j++){
 const v=Math.max(0,Math.min(255,centers[j]+delta*gain));
 d.data[i+j]=src.data[i+j]*(1-mask)+v*mask;
@@ -344,12 +346,14 @@ const own=document.querySelector('input[name="display"]:checked').value==='photo
 for(const prepared of downloadUrls)URL.revokeObjectURL(prepared);downloadUrls.clear();
 $('harmonies').replaceChildren();
 palettes.forEach(([title,list],style)=>{
-if($('universe').value==='mode'&&new Set(list.slice(1)).size===1){
-const neutral=list[1];
+if($('universe').value==='mode'){
 const distance=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]));
-const alternatives=[['#f5f0e5','#243b53','#722f37'],['#d8a6b2','#c5b5d8','#faf7f0'],['#a5b39a','#faf7f0','#79543b']][style];
-const alternative=alternatives.find(c=>distance(c,neutral)>=60&&distance(c,h)>=60)||alternatives.find(c=>distance(c,neutral)>=60);
-list=[list[0],neutral,alternative,neutral];
+const close=list.slice(1).every(c=>distance(c,list[1])<55);
+if(close){
+ const neutral=list[1], alternatives=['#e9dfcf','#293745','#74604e','#faf7f0','#4b4b4b'];
+ const alternative=alternatives.find(c=>distance(c,neutral)>=85&&distance(c,h)>=65);
+ if(alternative)list=[list[0],neutral,alternative,list[3]];
+}
 }
 const box=document.createElement('div');box.className='harmony';box.dataset.palette=JSON.stringify(list);
 const head=document.createElement('strong');head.textContent=title;
