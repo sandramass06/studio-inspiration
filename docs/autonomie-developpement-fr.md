@@ -152,3 +152,5 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 - Cinq fichiers corrigés localement, transférés avec SHA identiques au manifeste : assets/femme-006.webp 5f5e23f4c3e04ca70802e2d2574aeb991e9a225e; assets/femme-028.webp 8ec1815f326afd337141df4b88786e810d16218b; assets/homme-023.webp 0c8720bda63bacb127f24ba1c63849d553b8fa58; assets/homme-036.webp eff4449e675d9ad38523a9596a42b8d9a7a82578; assets/femme-025.webp 7db0972521aec539e7fdc6cfb5e4e2afc247b8d9. Robe portefeuille 028 distincte de robe midi 029, non modifiée. Recette navigateur complète et droits restent à vérifier.
 
 - Générateur Mode : sélection femme/homme, 120 références, groupes de styles et rotation. Contrôle algorithmique 3240 cas; validation esthétique visuelle et navigateur complet à réaliser. Branche isolée uniquement.
+
+- Mode : rotation différenciée par style et filtrage saisonnier/sportif des compléments selon la pièce de départ. Validation visuelle après correction en attente.
