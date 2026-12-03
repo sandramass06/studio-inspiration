@@ -169,3 +169,5 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 - Mes inspirations masqué dans account.js sur branche isolée. Validation visuelle connectée Mode encore nécessaire. Les affirmations antérieures de recette Chromium ne sont pas étayées par des journaux ou captures vérifiables disponibles : ne pas les considérer comme preuve de validation définitive. Attendre rendu réel mobile. Aucun nouveau déploiement demandé.
 
 - Mode : correction ciblée des compositions et libellé photo stable, accessoires rétablis, couleurs de slots supplémentaires définies. 24 sélections JS exécutées (2 collections × 3 styles × 4 tours), présence chaussures/sac et minimum 5 articles catalogue contrôlés. Pas de rendu navigateur ni validation visuelle définitive. Déploiement automatique évité.
+
+- Relecture des 24 sélections : exclusion bottes hautes avec pantalon et bottes hautes/lacées avec top léger. Nouvelle série de 24 sélections structurelles réussie. Rendu réel à confirmer.
