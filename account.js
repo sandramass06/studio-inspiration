@@ -7,7 +7,7 @@ const inspirationDownloads=new Set();
 function clearInspirationDownloads(){for(const url of inspirationDownloads)URL.revokeObjectURL(url);inspirationDownloads.clear();}
 function inspirationDownloadUrl(encoded){const raw=atob(encoded.split(',')[1]);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));inspirationDownloads.add(url);return url;}
 let session=null, user=null, busy=false, selectedUniverse=null;
-const test=false; // Payments disabled in isolated integration.
+const test=config.url==='https://nnyxfabephnwuybadlwo.supabase.co' && location.origin==='https://integration-quota-isole.studio-inspiration-test.pages.dev';
 const quotaPreview=false;
 const isolated=config.url==='https://nnyxfabephnwuybadlwo.supabase.co';
 const key='studio-inspiration-isolated-session-v1';
@@ -20,8 +20,8 @@ const quotaOffer=document.createElement('section');quotaOffer.hidden=true;quotaO
 const offerTitle=document.createElement('h3');offerTitle.textContent='Tes 3 analyses gratuites sont utilisées';
 const offerText=document.createElement('p');offerText.textContent='Continue à explorer les quatre univers avec l’accès complet et les analyses illimitées.';
 const offerPrice=document.createElement('strong');offerPrice.textContent='Accès complet — 14,90 €';
-const offerButton=document.createElement('button');offerButton.type='button';offerButton.disabled=true;offerButton.textContent='Débloquer Studio Inspiration+';
-const offerNote=document.createElement('p');offerNote.textContent='Version de test : achat désactivé.';
+const offerButton=document.createElement('button');offerButton.type='button';offerButton.disabled=!test;offerButton.textContent='Débloquer Studio Inspiration+';
+const offerNote=document.createElement('p');offerNote.textContent=test?'Paiement simulé Stripe — aucune somme réelle débitée.':'Version de test : achat désactivé.';
 quotaOffer.append(offerTitle,offerText,offerPrice,document.createElement('br'),offerButton,offerNote);upload.before(quotaOffer);
 function renderQuota(remaining){const exhausted=remaining===0;el('photo').disabled=exhausted;upload.hidden=exhausted;upload.style.display=exhausted?'none':'';quotaOffer.hidden=!exhausted;atelierQuota.hidden=remaining===null;atelierQuota.textContent=remaining===null?'':quotaMessage(remaining);quotaStatus.textContent=remaining===null?'':quotaMessage(remaining);}
 const quotaMessage=(remaining)=>'Analyses gratuites restantes : '+remaining+' sur 3.'+(remaining===0?' L’accès complet est nécessaire pour continuer.':'');
@@ -71,7 +71,7 @@ async function access(){
   });
   const remaining=await quota.status();
   if(user?.id!==accountId)return;
-  freeQuota=quota;quotaStatus.hidden=false;renderQuota(remaining);
+  freeQuota=quota;quotaStatus.hidden=false;renderQuota(remaining);buy.hidden=!test;buy.disabled=!test;buy.textContent='Acheter l’accès complet – 14,90 € (test)';
   say(remaining===0?'Tes trois analyses gratuites sont utilisées.':'Ton compte est prêt à utiliser les analyses gratuites.');
   enter.hidden=false;atelier.hidden=false;
  }else{buy.hidden=false;buy.disabled=!test;buy.textContent=test?'Acheter l’accès complet – 14,90 € (test)':'Achat bientôt disponible';say('Aucun achat actif retrouvé.');}
@@ -101,6 +101,7 @@ logout.onclick=async()=>{
  }catch{say('Déconnexion impossible. Réessayez.');}
  finally{busy=false;}
 };
+offerButton.onclick=()=>buy.click();
 buy.onclick=async()=>{if(busy||!test)return;busy=true;buy.disabled=true;try{user=await validate();if(!user){guest();return;}const data=await api('/functions/v1/checkout',{method:'POST',body:{},token:session.access_token});window.studioTrack?.('checkout_started');location.assign(checkoutUrl(data.url));}catch{say('Paiement indisponible. Réessayez.');}finally{busy=false;buy.disabled=false;}};
 async function start(){
  hide();form.querySelector('button').disabled=true;diag('Vérification de la connexion');
