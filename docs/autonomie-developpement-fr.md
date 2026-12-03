@@ -171,3 +171,5 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 - Mode : correction ciblée des compositions et libellé photo stable, accessoires rétablis, couleurs de slots supplémentaires définies. 24 sélections JS exécutées (2 collections × 3 styles × 4 tours), présence chaussures/sac et minimum 5 articles catalogue contrôlés. Pas de rendu navigateur ni validation visuelle définitive. Déploiement automatique évité.
 
 - Relecture des 24 sélections : exclusion bottes hautes avec pantalon et bottes hautes/lacées avec top léger. Nouvelle série de 24 sélections structurelles réussie. Rendu réel à confirmer.
+
+- 03/12 : captures femme (3 styles + renouvellement) confirment 6 éléments et libellé stable. Captures homme : incohérences de style et couleurs. Correction homme isolée : profils de composition, titres et couleurs par catégorie, cuir coordonné. Tests JS hors application : 120 comparaisons femme identiques et 384 cas homme (8 catégories × 3 styles × 4 tours × 4 couleurs). Aucun quota utilisé. Validation visuelle homme en attente. Aucun déploiement automatique.
