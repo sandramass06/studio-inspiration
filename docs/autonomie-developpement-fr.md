@@ -173,3 +173,8 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 - Relecture des 24 sélections : exclusion bottes hautes avec pantalon et bottes hautes/lacées avec top léger. Nouvelle série de 24 sélections structurelles réussie. Rendu réel à confirmer.
 
 - 03/12 : captures femme (3 styles + renouvellement) confirment 6 éléments et libellé stable. Captures homme : incohérences de style et couleurs. Correction homme isolée : profils de composition, titres et couleurs par catégorie, cuir coordonné. Tests JS hors application : 120 comparaisons femme identiques et 384 cas homme (8 catégories × 3 styles × 4 tours × 4 couleurs). Aucun quota utilisé. Validation visuelle homme en attente. Aucun déploiement automatique.
+
+## Recette commerciale — 03/12/2026
+- Mode : captures utilisateur femme et homme, trois styles chacun et renouvellement de chaque collection, six éléments et libellé stable. Acceptation V1 sur échantillons observés, pas de recette visuelle exhaustive.
+- Supabase Test confirmé par account-config.js. Checkout et webhook actifs; code exige sk_test_ et webhook livemode=false. Checkout autorise uniquement origine principale test : aperçu isolé non autorisé, paiement non activé à ce stade. Stripe connecteur livemode=false.
+- Politiques studio_inspirations : lecture/suppression propriétaire, insertion propriétaire avec entitlement actif. Réactivation interface bibliothèque sur projet Test uniquement avec vérification premium serveur à chaque opération. Syntaxe JS vérifiée; recette connectée non exécutée. Aucun changement de politique, aucun paiement, aucun déploiement automatique.
