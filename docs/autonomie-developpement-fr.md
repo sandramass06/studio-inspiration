@@ -143,3 +143,7 @@ Lire ce registre et les derniers commits avant chaque session. Mettre à jour le
 ## Procédure images — 2 décembre 2026
 - Passerelle bibliothèque ChatGPT : exporter un manifeste texte Base64 avec taille et SHA Git par fichier, lire par fenêtres de 15 lignes (éviter la troncature), vérifier longueur puis create_blob et SHA, créer un commit atomique avec lease sur la branche isolée et relire chaque fichier. Vérifier les workflows et statuts. Lot pilote 10/10 : `16a1090072dd31cbd5c4dbfd0e4f0a2fa20739b0`.
 - Lot 13 corrigé : `ff15122005ff8b7d085cac1beb915cdb1aff83b0`, dix WebP remplacés, SHA relus conformes. Exiger conversion niveaux de gris R=V=B, WebP sans perte, contrôle après décodage, fond et textures inspectés avant association. Ne pas déclarer la validation navigateur acquise : affichage, recoloration, mobile et association catalogue restent à effectuer.
+
+
+## Lot 14 — 3 décembre 2026
+- Dix accessoires générés et préparés en WebP. Les dix SHA Git retournés par create_blob correspondent au manifeste source. Association des dix références et ajout à l’aperçu isolé dans ce commit. Catalogue : 120 références associées. Validation navigateur, recoloration, droits et relecture post-commit restent à confirmer.
