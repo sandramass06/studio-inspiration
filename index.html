@@ -30,24 +30,50 @@ small{color:#75675e}
   .holder{height:160px;padding:8px}.holder canvas,.holder img{width:100%;height:100%;object-fit:contain}.visual>div{min-width:0;line-height:1.5}
   .holder{height:140px;padding:4px}.visual{gap:8px;padding:12px}.visual>div>div:nth-child(2){font-weight:600}.harmony>strong{display:block;font-family:Georgia,serif;font-size:21px;padding:6px 0 10px;border-bottom:1px solid #e6ded5}.advice{font-size:13px;line-height:1.5}
 </style>
-</head>
+<link rel="stylesheet" href="./commercial.css"><style>
+#atelier{border:1px solid #ded4c9;padding:clamp(16px,4vw,32px);box-shadow:0 8px 28px #49382e0b}
+#atelier .atelier-intro{background:linear-gradient(125deg,#eee3d6,#faf6ef);border-radius:16px;padding:22px 18px;margin-bottom:24px}
+#atelier .atelier-intro h2{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}
+#atelier .atelier-intro p{margin:0}
+#atelier .atelier-step{margin:0 0 22px}
+#atelier .atelier-step-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;margin:0 0 12px}
+#atelier .atelier-step-title span{display:grid;place-items:center;border-radius:50%;width:29px;height:29px;flex:none;background:#eee3d6;color:#654c3d;font-size:12px}
+#atelier .atelier-universes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#atelier .atelier-universes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:94px;padding:12px 6px;border:1px solid #ded4c9;border-radius:13px;background:#fff;color:#654c3d;font:600 13px/1.3 Arial,sans-serif;cursor:pointer;text-align:center}
+#atelier .atelier-universes button[aria-pressed="true"]{background:#eee3d6;border:2px solid #8c745c;padding:11px 5px}
+#atelier .atelier-universes svg,#atelier .atelier-upload svg{width:27px;height:27px;flex:none}
+#atelier #piece{margin:0;padding:14px;border-radius:12px;background:#faf7f2}
+#atelier .atelier-upload{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:24px 12px;border:1px dashed #a58c70;border-radius:15px;background:#f7f1e9;color:#654c3d;cursor:pointer;text-align:center}
+#atelier .atelier-upload svg{width:34px;height:34px}
+#atelier .atelier-upload span{font-size:13px;color:#75675e}
+#atelier .atelier-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#atelier .atelier-upload:focus-within{outline:3px solid #a47d55;outline-offset:3px}
+#atelier #preview{margin:14px auto 0}
+#atelier #status{font-size:13px;color:#75675e;margin:10px 0 0}
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#654c3d"><link rel="icon" type="image/svg+xml" href="./studio-icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Studio Inspiration"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head>
 <body>
 <main>
-<h1>Studio Inspiration</h1>
-<p>Imagine de nouvelles associations à partir de ce que tu possèdes.</p>
-<strong>Choisis ton univers</strong>
-<select id="universe">
+<header class="site-head"><a href="#accueil" class="brand">STUDIO <span>Inspiration</span></a><a href="#compte">Mon compte</a></header>
+<section id="accueil" class="hero"><p class="eyebrow">L'art des associations</p><h1>Réinventez ce que vous possédez.</h1><p>Une photo, des couleurs, de nouvelles idées. Explorez des harmonies personnalisées pour votre style et votre intérieur.</p><a class="cta" href="#compte">Découvrir mon accès</a><a class="secondary" href="#univers">Explorer les univers</a></section>
+<section id="univers" class="home-section"><p class="eyebrow">Quatre univers</p><h2>Inspirez votre quotidien</h2><div class="universe-grid">
+<article class="universe-card"><div class="editorial"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&amp;fit=crop&amp;w=720&amp;q=80" alt="Vêtements et accessoires de mode" width="720" height="900" loading="lazy" decoding="async"></div><h3>Mode & vêtements</h3><p>Composez de nouvelles tenues.</p><a href="#demo-mode" data-universe="mode">Découvrir cet univers</a></article><article class="universe-card"><div class="editorial"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=720&amp;q=80" alt="Salon et décoration intérieure" width="720" height="900" loading="lazy" decoding="async"></div><h3>Décoration intérieure</h3><p>Harmonisez les couleurs de votre intérieur.</p><a href="#demo-deco" data-universe="deco">Découvrir cet univers</a></article><article class="universe-card"><div class="editorial"><img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&amp;fit=crop&amp;w=720&amp;q=80" alt="Produits de beauté et maquillage" width="720" height="900" loading="lazy" decoding="async"></div><h3>Beauté & maquillage</h3><p>Explorez des nuances complémentaires.</p><a href="#demo-beaute" data-universe="beaute">Découvrir cet univers</a></article><article class="universe-card"><div class="editorial"><img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&amp;fit=crop&amp;w=720&amp;q=80" alt="Bijoux et accessoires" width="720" height="900" loading="lazy" decoding="async"></div><h3>Bijoux & accessoires</h3><p>Accordez les détails à votre style.</p><a href="#demo-bijoux" data-universe="bijoux">Découvrir cet univers</a></article></div></section>
+<section id="demonstrations" class="home-section"><p class="eyebrow">Aperçu gratuit</p><h2>Découvrez les associations</h2><p>Quatre exemples illustratifs, sans inscription. Vos propres photos sont réservées à l’accès complet.</p><div class="universe-grid"><article id="demo-mode" class="universe-card"><img src="Cardigan.png" alt="Cardigan beige" loading="lazy" style="width:100%;height:180px;object-fit:contain;background:#faf7f2;border-radius:12px"><h3>Cardigan beige</h3><p>Bleu marine et chocolat</p><div style="display:flex;gap:8px"><span style="background:#dfd0bf;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #dfd0bf"></span><span style="background:#243b53;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #243b53"></span><span style="background:#79543b;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #79543b"></span></div><p>Associez un cardigan beige à un pantalon marine et à des accessoires chocolat.</p><a href="#compte" data-universe="mode">Personnaliser mes inspirations</a></article><article id="demo-deco" class="universe-card"><img src="studio-canape.webp" alt="Canapé bleu marine" loading="lazy" style="width:100%;height:180px;object-fit:contain;background:#faf7f2;border-radius:12px"><h3>Canapé bleu marine</h3><p>Sauge et écru</p><div style="display:flex;gap:8px"><span style="background:#243b53;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #243b53"></span><span style="background:#a5b39a;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #a5b39a"></span><span style="background:#faf7f0;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #faf7f0"></span></div><p>Associez des coussins sauge et des textiles écrus.</p><a href="#compte" data-universe="deco">Personnaliser mes inspirations</a></article><article id="demo-beaute" class="universe-card"><img src="studio-rouge-levres.webp" alt="Rouge à lèvres" loading="lazy" style="width:100%;height:180px;object-fit:contain;background:#faf7f2;border-radius:12px"><h3>Rouge à lèvres</h3><p>Rose et taupe</p><div style="display:flex;gap:8px"><span style="background:#722f37;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #722f37"></span><span style="background:#d8a6b2;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #d8a6b2"></span><span style="background:#bdb6ae;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #bdb6ae"></span></div><p>Associez une bouche bordeaux à des nuances rose poudré et taupe.</p><a href="#compte" data-universe="beaute">Personnaliser mes inspirations</a></article><article id="demo-bijoux" class="universe-card"><img src="studio-bague.webp" alt="Bague" loading="lazy" style="width:100%;height:180px;object-fit:contain;background:#faf7f2;border-radius:12px"><h3>Bague</h3><p>Doré et marine</p><div style="display:flex;gap:8px"><span style="background:#b89a62;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #b89a62"></span><span style="background:#243b53;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #243b53"></span><span style="background:#f5f0e5;width:32px;height:32px;border-radius:50%;border:1px solid #aaa" aria-label="Couleur #f5f0e5"></span></div><p>Mettez en valeur un bijou doré avec du marine et de l’écru.</p><a href="#compte" data-universe="bijoux">Personnaliser mes inspirations</a></article></div></section><section class="home-section steps"><h2>Comment ça marche ?</h2><ol><li>Choisissez votre univers.</li><li>Importez une photo de votre élément.</li><li>Découvrez des associations et de nouvelles inspirations.</li></ol><p>Vos photos restent sur votre appareil.</p></section>
+<section id="compte" class="home-section"><div id="account-panel" aria-label="Mon compte"><p class="eyebrow">Votre espace personnel</p><h2>Retrouvez votre Studio</h2><p>Utilisez la même adresse e-mail pour retrouver votre accès sur un nouvel appareil.</p><p id="account-email-label"></p><form id="account-form"><label for="account-email">Adresse e-mail</label><input id="account-email" type="email" autocomplete="email" required placeholder="vous@exemple.fr"><button type="submit" disabled>Recevoir mon lien de connexion</button></form><p id="auth-diagnostic" role="status" style="font-size:13px">D0 — Module non démarré</p><p id="account-message" role="status" aria-live="polite">Chargement de la connexion…</p><button id="account-logout" type="button" hidden>Me déconnecter</button><button id="account-buy" type="button" hidden>Obtenir l'accès complet</button><a id="account-enter" class="cta" href="#atelier" hidden>Ouvrir mon atelier</a><button id="inspirations-open" type="button" hidden>Mes inspirations</button><p class="preview-note">Version de validation — les achats ne sont pas encore ouverts.</p></div></section>
+<section id="inspirations" hidden><h2>Mes inspirations</h2><select id="inspirations-filter"><option value="">Tous les univers</option><option value="mode">Mode</option><option value="deco">Décoration</option><option value="beaute">Maquillage</option><option value="bijoux">Bijoux et accessoires</option></select><p id="inspirations-status" role="status"></p><div id="inspirations-list"></div></section><section id="atelier" hidden><div class="atelier-intro"><p class="eyebrow">Ton espace créatif</p><h2>Mon atelier d'inspiration</h2><p>Réinvente ce que tu possèdes déjà.</p></div>
+<div class="atelier-step"><p class="atelier-step-title" id="atelier-universe-label"><span>01</span> Choisis ton univers</p>
+<div class="atelier-universes" role="group" aria-labelledby="atelier-universe-label"><button type="button" data-atelier-universe="mode" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4-5 3 3 5 3-2v10h10V10l3 2 2-5-6-3c-1 3-9 3-10 0Z" transform="translate(-1 0) scale(.95)"/></svg><span>Mode et vêtements</span></button><button type="button" data-atelier-universe="deco" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M5 18v2m14-2v2M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6H3Z"/></svg><span>Décoration intérieure</span></button><button type="button" data-atelier-universe="beaute" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-4 2 2 0 0 1 1-4h3a2 2 0 0 0 2-2 9 9 0 0 0-9-8Z"/><path d="M7 10h.01M11 7h.01M16 8h.01M7 15h.01" stroke-width="3"/></svg><span>Beauté et maquillage</span></button><button type="button" data-atelier-universe="bijoux" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 4-5h10l4 5-9 12ZM3 9h18M7 4l5 17 5-17"/></svg><span>Bijoux et accessoires</span></button></div>
+<select id="universe" hidden aria-label="Univers">
 <option value="mode">Mode et vêtements</option>
 <option value="deco">Décoration intérieure</option>
 <option value="bijoux">Bijoux et accessoires</option>
 <option value="beaute">Beauté et maquillage</option>
 </select>
-<strong>Quel élément souhaites-tu associer ?</strong>
-<select id="piece"></select>
-<h2>Importe ta photo</h2>
-<input type="file" id="photo" accept="image/*">
-<img id="preview" hidden>
-<p id="status">Choisis une photo.</p>
+</div>
+<div class="atelier-step"><label class="atelier-step-title" for="piece"><span>02</span> Sélectionne ton élément</label><select id="piece"></select></div>
+<div class="atelier-step"><label class="atelier-step-title" for="photo"><span>03</span> Ajoute ta photo</label>
+<label class="atelier-upload" for="photo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="4"/></svg><strong>Ajouter une photo</strong><span>Depuis ton appareil</span><input type="file" id="photo" accept="image/*"></label>
+<img id="preview" alt="Ta photo à analyser" hidden>
+<p id="status" role="status">Choisis une photo.</p></div>
 <section id="results" hidden>
 <h2>Couleurs principales</h2>
 <div id="colors" class="palette"></div>
@@ -63,16 +89,20 @@ small{color:#75675e}
 </section>
 <small>Ta photo reste sur ton appareil. Modèles générés par IA. Couleurs approximatives.</small>
 <p><small>Version 0.9</small></p>
-</main>
+</section><footer class="site-footer">Studio Inspiration · Version de validation</footer></main>
+<script src="./color-core.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const items={
 mode:['Pull','Gilet / Cardigan','T-shirt / Chemisier','Pantalon / Jean','Jupe','Robe','Veste / Manteau','Chaussures','Sac','Autre accessoire'],
-deco:['Canapé','Fauteuil','Mur','Rideaux','Tapis','Meuble'],
+deco:['Canapé','Fauteuil','Mur','Rideaux','Tapis','Meuble','Coussins'],
 bijoux:['Collier','Bracelet','Bague','Boucles d’oreilles','Montre'],
 beaute:['Rouge à lèvres','Fard à paupières','Blush','Vernis']
 };
+const localPhotos={"Canapé":"canape","Mur":"mur","Rideaux":"rideaux","Fauteuil":"fauteuil","Meuble":"meuble","Coussins":"coussins","Tapis":"tapis","Rouge à lèvres":"rouge-levres","Fard à paupières":"fard","Blush":"blush","Vernis":"vernis","Collier":"collier","Bracelet":"bracelet","Bague":"bague","Boucles d’oreilles":"boucles","Montre":"montre"};
 const ids={
+...localPhotos,
+'Canapé':'local-canape',
 'Haut / Pull':'00000000d6bc8210',
 'Sac':'0000000063488210',
 'Chaussures':'00000000c3948210',
@@ -85,16 +115,61 @@ const ids={
 'Sac souple':'000000000c088210'
 };
 const cache={};
-let filesPromise;
-function getFiles(){
-if(!filesPromise)filesPromise=fetch('https://api.github.com/repos/sandramass06/studio-inspiration/contents/').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{filesPromise=null;return []});
-return filesPromise;
+const modeFiles=[{"name":"Cardigan.png"},{"name":"Bottines.png"},{"name":"Debardeur.png"},{"name":"Mocassins.png"},{"name":"Sac bandoulière.png"},{"name":"Teeshirt.png"},{"name":"Veste.png"},{"name":"file_000000000c088210ac16f1f22d431561.png"},{"name":"file_000000000cc88210b34c9132d92d9bca.png"},{"name":"file_0000000016bc821098a5a9f8046e6006.png"},{"name":"file_0000000038bc8210b1e61edd08e0c822.png"},{"name":"file_000000005d48821087e5c1a5e1425751.png"},{"name":"file_000000005e988210bccaf268ab607ef9.png"},{"name":"file_00000000602c8210a1a66d054fe1806d.png"},{"name":"file_0000000063488210b3e7e30044049efd.png"},{"name":"file_0000000073088210bfcc31e391173203.png"},{"name":"file_00000000774082109a5b8dfb11d0ff30.png"},{"name":"file_000000007dc08210bc3f854bf034cabc.png"},{"name":"file_000000008d7082108aa74234060f45e2.png"},{"name":"file_00000000918482108f3a1ab38cf96688.png"},{"name":"file_0000000097f08210aa29a6f302c8a4dd.png"},{"name":"file_0000000098e48210b53b6381167e9988.png"},{"name":"file_00000000a12c8210983485cadbc712fb.png"},{"name":"file_00000000b3a08210bb42986a0841c7f2.png"},{"name":"file_00000000b5e08210902b84d5d05a1913.png"},{"name":"file_00000000b9408210b1f218fdff1c4dab.png"},{"name":"file_00000000c3948210abe5c7fac8bd3818.png"},{"name":"file_00000000c80482108a94fdd2c8114903.png"},{"name":"file_00000000c96c8210b627f445de58132d.png"},{"name":"file_00000000cae08210808e7d36520decf5.png"},{"name":"file_00000000d0d08210b4bf5483bdf8c998.png"},{"name":"file_00000000d39882108187e6fcc471c50d.png"},{"name":"file_00000000d66c821095d4d1be60844700.png"},{"name":"file_00000000d6bc8210af2e6f7929f20ea7.png"},{"name":"file_00000000eb54821097c63b6e3a6fa353.png"},{"name":"file_00000000f3248210a3436ef2caa3663e.png"}];
+function getFiles(){return Promise.resolve(modeFiles);}
+function localMask(n,r,g,b,x,y){
+const clamp=v=>Math.max(0,Math.min(1,v));
+const pink=clamp((r-g-8)/16)*clamp((b-g+30)/15);
+const pigment=clamp((r-g-10)/18)*clamp((b-g+25)/12);
+const blue=clamp((b-r-4)/18);
+const teal=clamp((g-r-5)/18);
+const tan=clamp((r-b-25)/25)*clamp((252-r)/8);
+const inside=(l,t,rr,bb)=>x>=l&&x<=rr&&y>=t&&y<=bb?1:0;
+switch(n){
+case 'Mur':return pink*inside(0,0,1,.86);
+case 'Canapé':return blue*inside(0,0,1,.83);
+case 'Fauteuil':return blue*inside(.04,.02,.96,.84);
+case 'Rideaux':return tan*clamp((b-g+55)/20)*inside(.10,.025,.90,.975);
+case 'Meuble':return tan*inside(.055,.155,.945,.765)*(1-Math.max(inside(.478,.414,.498,.539),inside(.505,.414,.525,.539)));
+case 'Coussins':return Math.max(pink,tan)*inside(.02,.03,.98,.98);
+case 'Tapis':return Math.max(teal,blue)*inside(.005,.03,.995,.94);
+case 'Rouge à lèvres':return pigment*inside(.30,.01,.70,.32);
+case 'Fard à paupières':return clamp((r-g-8)/12)*inside(.19,.32,.81,.86);
+case 'Blush':return pigment*inside(.12,.30,.88,.94);
+case 'Vernis':return pigment*inside(.20,.44,.80,.89);
+case 'Montre':return clamp((1-Math.hypot((x-.50)/.31,(y-.50)/.27))*12)*clamp((r-g-12)/16)*clamp((b-g+24)/15);
+case 'Bague':case 'Collier':case 'Bracelet':case 'Boucles d’oreilles':{
+const region=n==='Bague'?inside(.25,.15,.77,.60):n==='Collier'?inside(.32,.55,.68,.96):n==='Bracelet'?inside(.02,.20,.98,.90):inside(.12,.48,.88,.94);
+return region*clamp((r-g-12)/16)*clamp((b-g+24)/15)*clamp((245-Math.min(r,g,b))/20);
+}
+default:return 0;
+}}
+// Keep the connected garment, then fill its enclosed ivory highlights.
+// Isolated warm pixels in the neutral photographic backdrop are excluded.
+function shirtSilhouette(data){
+const {width:w,height:h,data:p}=data,size=w*h;
+const candidate=new Uint8Array(size),mask=new Uint8Array(size),queue=new Int32Array(size);
+for(let k=0;k<size;k++){const i=k*4;candidate[k]=p[i+3]>100&&Math.min(p[i],p[i+1],p[i+2])<254&&p[i]>p[i+2]?1:0;}
+let largest=[];
+function neighbors(k,visit){const x=k%w;if(x)visit(k-1);if(x<w-1)visit(k+1);if(k>=w)visit(k-w);if(k<size-w)visit(k+w);}
+for(let k=0;k<size;k++){
+if(candidate[k]!==1)continue;
+let head=0,tail=1;queue[0]=k;candidate[k]=2;
+while(head<tail){const current=queue[head++];neighbors(current,j=>{if(candidate[j]===1){candidate[j]=2;queue[tail++]=j;}});}
+if(tail>largest.length)largest=Array.from(queue.subarray(0,tail));
+}
+for(const k of largest)mask[k]=1;
+const outside=new Uint8Array(size);let head=0,tail=0;
+const add=k=>{if(!mask[k]&&!outside[k]){outside[k]=1;queue[tail++]=k;}};
+for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1);}
+while(head<tail)neighbors(queue[head++],add);
+for(let k=0;k<size;k++)if(!outside[k])mask[k]=1;
+return mask;
 }
 function loadAsset(n){
 if(cache[n])return cache[n];
 cache[n]=(async()=>{
-const files=await getFiles();
-const found=files.find(f=>f.name.includes(ids[n]));
+const found=localPhotos[n]?{name:'studio-'+localPhotos[n]+'.webp'}:n==='Canapé'?{name:'canape.svg'}:(await getFiles()).find(f=>f.name.includes(ids[n]));
 if(!found)throw Error();
 const img=await new Promise((ok,no)=>{
 const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=encodeURIComponent(found.name);
@@ -106,6 +181,7 @@ c.height=Math.max(1,Math.round(img.height*s));
 const x=c.getContext('2d');
 x.drawImage(img,0,0,c.width,c.height);
 const d=x.getImageData(0,0,c.width,c.height);
+if(localPhotos[n]){let sum=0,weight=0;const mask=new Float32Array(c.width*c.height);for(let i=0;i<d.data.length;i+=4){const p=i/4,R=d.data[i],G=d.data[i+1],B=d.data[i+2];const m=localMask(n,R,G,B,(p%c.width)/c.width,Math.floor(p/c.width)/c.height);mask[p]=m;sum+=m*(.2126*R+.7152*G+.0722*B);weight+=m;}return {data:d,mean:weight?sum/weight:160,mask};}
 let l=c.width,r=0,t=c.height,b=0,sum=0,count=0;
 for(let y=0;y<c.height;y++)for(let z=0;z<c.width;z++){
 const i=(y*c.width+z)*4;
@@ -117,7 +193,8 @@ sum+=.2126*R+.7152*G+.0722*B;count++;
 if(!count)return {data:d,mean:160};
 l=Math.max(0,l-3);t=Math.max(0,t-3);
 r=Math.min(c.width-1,r+3);b=Math.min(c.height-1,b+3);
-return {data:x.getImageData(l,t,r-l+1,b-t+1),mean:sum/count};
+const cropped=x.getImageData(l,t,r-l+1,b-t+1);
+return {data:cropped,mean:sum/count,mask:n==='Chemisier'?shirtSilhouette(cropped):null};
 })();
 cache[n].catch(()=>delete cache[n]);
 return cache[n];
@@ -125,41 +202,8 @@ return cache[n];
 function hex(a){return '#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
 function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
 function mix(a,b,t){return hex(rgb(a).map((v,i)=>v*(1-t)+rgb(b)[i]*t))}
-function name(h){
-const names={'#f5f0e5':'écru','#b89a62':'doré','#252525':'noir','#d8a6b2':'rose poudré','#f5e9e2':'beige rosé','#bdb6ae':'gris taupe','#a5b39a':'vert sauge','#d5bfa5':'beige naturel','#faf7f0':'blanc cassé'};
-if(names[h])return names[h];
-const [r,g,b]=rgb(h),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
-if(max<45)return 'noir';
-if(min>235)return 'blanc';
-if(d<25)return l<100?'gris foncé':l<175?'gris moyen':'gris clair';
-if(d<55&&r>=g&&r>=b)return 'taupe';
-let hue=max===r?60*((g-b)/d%6):max===g?60*((b-r)/d+2):60*((r-g)/d+4);
-hue=(hue+360)%360;
-  if(d>=25){
-if(hue>=15&&hue<45){
-if(l<75)return 'chocolat';
-if(l<120)return 'marron';
-if(l>=155&&l<200&&d<100)return 'camel';
-if(l>=200&&d<90)return 'sable';
-}
-if(hue>=70&&hue<165){
-if(l<100)return 'vert forêt';
-if(d<65&&l>140)return 'vert sauge';
-if(hue<100&&l<160)return 'kaki';
-}
-if(hue>=165&&hue<210&&l<130)return 'bleu pétrole';
-if(hue>=210&&hue<260&&l<100)return 'bleu marine';
-if(hue>=300&&hue<345&&d<100&&l>140)return 'vieux rose';
-  }
-if(hue<15||hue>=345)return l<90?'bordeaux':l>180?'rose clair':'rouge';
-if(hue<45)return l<110?'marron':l>180?'beige chaud':'terracotta';
-if(hue<70)return 'jaune';
-if(hue<165)return 'vert';
-if(hue<200)return 'turquoise';
-if(hue<260)return 'bleu';
-if(hue<300)return 'violet';
-return 'rose';
-}
+function name(h){return StudioColors.name(h)}
+const photoRenders=new Map();
 async function drawPhoto(n,h,holder){
 const msg=document.createElement('small');
 holder.append(msg);
@@ -167,23 +211,37 @@ if(!ids[n]){msg.textContent='Modèle photo à venir';return}
 msg.textContent='Chargement...';
 try{
 const a=await loadAsset(n),src=a.data;
+const key=n+'|'+h,cached=photoRenders.get(key);
+if(cached){const copy=document.createElement('canvas');copy.width=cached.width;copy.height=cached.height;copy.getContext('2d').drawImage(cached,0,0);msg.replaceWith(copy);return;}
 const c=document.createElement('canvas');
 c.width=src.width;c.height=src.height;
 const target=rgb(h),light=.2126*target[0]+.7152*target[1]+.0722*target[2];
+const centers=target.map(v=>v*(light>220?.94:1));
+const jewel=['Bague','Collier','Bracelet','Boucles d’oreilles'].includes(n),shirt=n==='Chemisier';
 const d=new ImageData(new Uint8ClampedArray(src.data),src.width,src.height);
 for(let i=0;i<d.data.length;i+=4){
 if(!src.data[i+3])continue;
 const r=src.data[i],g=src.data[i+1],b=src.data[i+2];
 const delta=.2126*r+.7152*g+.0722*b-a.mean;
 let mask=Math.max(0,Math.min(1,(253-Math.min(r,g,b))/20));
+if(localPhotos[n])mask=a.mask[i/4];
+if(n==='Chemisier'&&a.mask)mask=a.mask[i/4];
+if(n==='Gilet / Cardigan'){
+// Warm knit only: leave the neutral backdrop and brown buttons unchanged.
+mask=Math.max(0,Math.min(1,(r-b-5)/12));
+if(Math.min(r,g,b)<130&&r-g>20&&g-b>10)mask=0;
+}
 if((n==='Sac'||n==='Petit sac')&&Math.max(r,g,b)-Math.min(r,g,b)>25&&r>b+15)mask*=.15;
+const gain=jewel?(light<65?.22:.55):(shirt?(delta<0?.55:.20):(delta<0?(light<65?.35:.78):(light<65?.5:.4)));
 for(let j=0;j<3;j++){
-const center=target[j]*(light>220?.94:1);
-const v=Math.max(0,Math.min(255,center+delta*(delta<0?(light<65?.35:.78):(light<65?.5:.4))));
+const v=Math.max(0,Math.min(255,centers[j]+delta*gain));
 d.data[i+j]=src.data[i+j]*(1-mask)+v*mask;
 }}
 c.getContext('2d').putImageData(d,0,0);
-msg.replaceWith(c);
+photoRenders.set(key,c);
+if(photoRenders.size>24)photoRenders.delete(photoRenders.keys().next().value);
+const copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;copy.getContext('2d').drawImage(c,0,0);
+msg.replaceWith(copy);
 }catch(e){msg.textContent='Image indisponible'}
 }
 function pieces(){
@@ -203,8 +261,8 @@ return e;
 function roles(style){
 const p=$('piece').value,u=$('universe').value;
 if(u!=='mode'){
-const rest=u==='deco'?['Canapé','Mur','Coussins','Tapis']:items[u];
-return [p,...rest.filter(n=>n!==p).slice(0,3)];
+const rest=items[u].filter(n=>n!==p);const offset=(style*3)%rest.length;
+return [p,...rest.slice(offset).concat(rest.slice(0,offset)).slice(0,3)];
 }
 const bottom=['Pantalon / Jean','Jupe','Jean droit'][style];
 const bag=['Sac','Petit sac','Sac souple'][style];
@@ -217,66 +275,33 @@ if(p==='Robe')return [p,'Veste / Manteau',bag,shoes];
 if(p==='Veste / Manteau')return [p,bottom,bag,shoes];
 return [p,'Haut / Pull',bottom,shoes];
 }
-function show(h){
+const downloadUrls=new Set();
+let analysisRequest=0;
+async function show(h){
 current=h;
 $('selected').innerHTML='<div class="sample" style="background:'+h+'"></div><strong>'+name(h)+' — '+h+'</strong>';
-const neutral=Math.max(...rgb(h))-Math.min(...rgb(h))<35;
-const opposite=hex(rgb(h).map(v=>255-v));
-const palettes=[
-['Chic et élégant',[h,'#f5f0e5','#b89a62','#252525']],
-['Doux et féminin',[h,neutral?'#d8a6b2':mix(h,'#ffffff',.65),'#f5e9e2','#bdb6ae']],
-['Naturel et moderne',[h,neutral?'#a5b39a':mix(opposite,'#b5b09a',.65),'#d5bfa5','#faf7f0']]
-];
-  palettes.forEach(([title,list],style)=>{
-const alternatives=[
-['#722f37','#243b53','#b89a62','#f5f0e5'],
-['#d8a6b2','#bdb6ae','#c5b5d8','#f5e9e2'],
-['#a5b39a','#d5bfa5','#526b65','#faf7f0']
-][style];
-const distance=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]));
-for(let i=1;i<list.length;i++){
-if(list.slice(0,i).some(c=>distance(c,list[i])<55)){
-list[i]=alternatives.find(a=>list.slice(0,i).every(c=>distance(c,a)>=55))||list[i];
-}
-}
-});
-  palettes.forEach(([title,list])=>{
-const choices=['#d5bfa5','#526b65','#d8a6b2','#243b53','#a5b39a','#722f37','#f5f0e5','#795239','#b89a62','#252525'];
-for(let i=1;i<list.length;i++){
-const used=list.slice(0,i);
-const valid=c=>used.every(a=>name(a)!==name(c)&&Math.hypot(...rgb(a).map((v,j)=>v-rgb(c)[j]))>=45);
-if(!valid(list[i])){
-list[i]=choices.find(valid)||list[i];
-}
-}
-});
-  
-if($('universe').value==='mode'){
-  const couleur=name(h).toLowerCase();
-  let famille='beige';
-  if(/noir/.test(couleur))famille='noir';
-  else if(/blanc|écru|ivoire/.test(couleur))famille='blanc';
-  else if(/gris/.test(couleur))famille='gris';
-  else if(/kaki|olive/.test(couleur))famille='kaki';
-  else if(/marine/.test(couleur))famille='marine';
-  else if(/terracotta|orange|rouille/.test(couleur))famille='terracotta';
-  else if(/marron|camel|chocolat|brun/.test(couleur))famille='marron';
-  else if(/bordeaux|rouge/.test(couleur))famille='rouge';
-  else if(/rose|lilas|violet/.test(couleur))famille='rose';
-  else if(/vert/.test(couleur))famille='vert';
-  else if(/bleu/.test(couleur))famille='bleu';
-  palettes.forEach((palette,style)=>{
-    const variantes=harmoniesMode[famille][style];
-    const tour=rotationTenues[style]%variantes.length;
-    const [haut,accessoire]=variantes[tour];
-    palette[1]=[h,haut,accessoire,style===2?haut:accessoire];
-  });
-}
+const request=++analysisRequest;
+const harmonyArea=$('harmonies');
+harmonyArea.style.minHeight=Math.ceil(harmonyArea.getBoundingClientRect().height)+'px';
+const previousNotice=harmonyArea.querySelector('[data-analysis-notice]');if(previousNotice)previousNotice.remove();
+const notice=document.createElement('p');notice.dataset.analysisNotice='true';notice.setAttribute('role','status');notice.textContent='Actualisation des harmonies…';harmonyArea.prepend(notice);
+harmonyArea.setAttribute('aria-busy','true');
 
-  const own=document.querySelector('input[name="display"]:checked').value==='photo';
+let palettes;
+try{({palettes}=await window.studioAnalyze(h,$('universe').value,rotationTenues.map(v=>v%3)));}catch(e){if(request===analysisRequest){harmonyArea.textContent='Analyse indisponible. Vérifie ta connexion et ton accès.';harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');}return false;}
+if(request!==analysisRequest||current!==h)return false;
+const own=document.querySelector('input[name="display"]:checked').value==='photo';
+for(const prepared of downloadUrls)URL.revokeObjectURL(prepared);downloadUrls.clear();
 $('harmonies').replaceChildren();
 palettes.forEach(([title,list],style)=>{
-const box=document.createElement('div');box.className='harmony';
+if($('universe').value==='mode'&&new Set(list.slice(1)).size===1){
+const neutral=list[1];
+const distance=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]));
+const alternatives=[['#f5f0e5','#243b53','#722f37'],['#d8a6b2','#c5b5d8','#faf7f0'],['#a5b39a','#faf7f0','#79543b']][style];
+const alternative=alternatives.find(c=>distance(c,neutral)>=60&&distance(c,h)>=60)||alternatives.find(c=>distance(c,neutral)>=60);
+list=[list[0],neutral,alternative,neutral];
+}
+const box=document.createElement('div');box.className='harmony';box.dataset.palette=JSON.stringify(list);
 const head=document.createElement('strong');head.textContent=title;
 const row=document.createElement('div');row.className='palette';
  [...new Set(list)].forEach(c=>row.append(swatch(c,false)));
@@ -295,13 +320,14 @@ const line=document.createElement('div');line.textContent=(i===0?'Ton élément 
 });
 box.append(head,row,visual,advice);$('harmonies').append(box);
 });
+harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');
 }
 document.querySelectorAll('input[name="display"]').forEach(r=>r.onchange=()=>{if(current)show(current)});
 $('universe').onchange=()=>{pieces();if(current)show(current)};
 $('piece').onchange=()=>{if(current)show(current)};
 $('photo').onchange=function(){
 if(!this.files[0])return;
-current=null;$('results').hidden=true;$('preview').hidden=true;
+analysisRequest++;current=null;$('harmonies').style.minHeight='';$('harmonies').removeAttribute('aria-busy');$('results').hidden=true;$('preview').hidden=true;
 $('status').textContent='Analyse en cours...';
 if(url)URL.revokeObjectURL(url);
 url=URL.createObjectURL(this.files[0]);
@@ -311,18 +337,12 @@ try{
 const s=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight));
 canvas.width=Math.max(1,Math.round(img.naturalWidth*s));canvas.height=Math.max(1,Math.round(img.naturalHeight*s));
 ctx.drawImage(img,0,0,canvas.width,canvas.height);
-const d=ctx.getImageData(0,0,canvas.width,canvas.height).data,counts={};
-for(let i=0;i<d.length;i+=16){
-if(d[i+3]<128)continue;
-if(Math.min(d[i],d[i+1],d[i+2])>245)continue;
-const h=hex([d[i],d[i+1],d[i+2]].map(v=>Math.round(v/32)*32));
-counts[h]=(counts[h]||0)+1;
-}
-const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+const top=StudioColors.extract(d,canvas.width,canvas.height).map(h=>[h]);
 $('colors').replaceChildren();top.forEach(([h])=>$('colors').append(swatch(h,true)));
 img.hidden=false;$('results').hidden=false;
 show(top.length?top[0][0]:'#ffffff');
-$('status').textContent='Touche directement la couleur de ton vêtement.';
+$('status').textContent='Touche directement la couleur que tu souhaites associer sur ta photo.';
 }catch(e){$('status').textContent='Analyse impossible.'}
 };
 img.onerror=()=>$('status').textContent='Photo illisible.';
@@ -344,8 +364,8 @@ if(d[3]>=128)show(hex([d[0],d[1],d[2]]));
 'Sac souple':'Sac cabas souple'
 };
 const previousShow=show;
-show=function(h){
-previousShow(h);
+show=async function(h){
+if(await previousShow(h)===false)return false;
 if($('universe').value!=='mode')return;
 document.querySelectorAll('.harmony').forEach(box=>{
 const labels=box.querySelectorAll('.visual>div>div:nth-child(2)');
@@ -372,8 +392,8 @@ if(e.textContent==='Version 0.9')e.textContent='Version 1.0';
 'Robe midi':'91848210'
 });
 const showV11=show;
-show=function(h){
-showV11(h);
+show=async function(h){
+if(await showV11(h)===false)return false;
 };
 document.querySelectorAll('small').forEach(e=>{
 if(e.textContent==='Version 1.0')e.textContent='Version 1.1';
@@ -422,15 +442,15 @@ return [p,['Pantalon / Jean','Jupe','Jean droit'][style],['Sac','Petit sac','Sac
 return rolesV12(style);
 };
   const showCardigan=show;
-show=function(h){
-showCardigan(h);
+show=async function(h){
+if(await showCardigan(h)===false)return false;
 if($('universe').value!=='mode'||$('piece').value!=='Gilet / Cardigan')return;
 document.querySelectorAll('.harmony').forEach(box=>{
 const visual=box.querySelector('.visual');
 const advice=box.querySelector('.advice');
-const chip=box.querySelectorAll('.chip')[box.textContent.includes('Chic et élégant')?1:box.textContent.includes('Doux et féminin')?2:3];
-if(!visual||!advice||!chip)return;
-const c=hex(chip.style.backgroundColor.match(/\d+/g).slice(0,3).map(Number));
+const palette=JSON.parse(box.dataset.palette||'[]');
+if(!visual||!advice||!palette[1])return;
+const c=palette[1];
 const item=document.createElement('div');
 const holder=document.createElement('div');
 holder.className='holder';
@@ -456,8 +476,8 @@ document.head.appendChild(centerStyle);
 'Lunettes de soleil':'eb548210'
 });
 const showAccessories=show;
-show=function(h){
-showAccessories(h);
+show=async function(h){
+if(await showAccessories(h)===false)return false;
 if($('universe').value!=='mode')return;
 const extras=[
 [['Créoles','#b89a62'],['Ceinture','#795239']],
@@ -469,6 +489,15 @@ const visual=box.querySelector('.visual');
 const advice=box.querySelector('.advice');
 if(!visual||!advice||!extras[s])return;
 extras[s].forEach(([n,c])=>{
+const palette=Array.from(box.querySelectorAll('.chip')).map(el=>el.style.backgroundColor.match(/\d+/g)).filter(v=>v&&v.length>=3).map(v=>hex(v.slice(0,3).map(Number)));
+if(palette.length){
+ const accent=palette[Math.min(2,palette.length-1)];
+ const neutral=palette[Math.min(1,palette.length-1)];
+ if(['Foulard','Lunettes de soleil','Ceinture'].includes(n))c=n==='Foulard'?accent:neutral;
+ if(['Créoles','Collier','Bracelet'].includes(n)){
+ const [r,g,b]=rgb(palette[0]);c=b>r+12?'#bdb6ae':'#b89a62';
+ }
+}
 if(n==='Ceinture'){
 const sac=Array.from(advice.children).find(e=>/^(Ton élément — )?Sac/i.test(e.textContent));
 const chips=Array.from(box.querySelectorAll('.chip'));
@@ -491,8 +520,8 @@ advice.append(line);
 });
 };
   const showLayout=show;
-show=function(h){
-showLayout(h);
+show=async function(h){
+if(await showLayout(h)===false)return false;
 if($('universe').value!=='mode')return;
 document.querySelectorAll('.visual').forEach(v=>{
 const items=Array.from(v.children);
@@ -562,7 +591,8 @@ Object.assign(ids,{
   'Mocassins':'Mocassins.png',
   'Sac bandoulière':'Sac bandoulière.png',
   'T-shirt':'Teeshirt.png',
-  'Veste':'Veste.png'
+  'Veste':'Veste.png',
+  'Gilet / Cardigan':'Cardigan.png'
 });
 </script>
 <script>
@@ -592,9 +622,8 @@ roles=function(style){
   return tenueInitiale(style);
 };
 const afficherTenues=show;
-show=function(h){
-  afficherTenues(h);
-  if($('universe').value!=='mode')return;
+show=async function(h){
+  if(await afficherTenues(h)===false)return false;
   document.querySelectorAll('.harmony').forEach((box,i)=>{
     if(i>2)return;
     const ancien=box.querySelector('.autre-tenue');
@@ -602,11 +631,12 @@ show=function(h){
     const bouton=document.createElement('button');
     bouton.type='button';
     bouton.className='autre-tenue';
-    bouton.textContent='Voir une autre tenue';
+    bouton.textContent=$('universe').value==='mode'?'Voir une autre tenue':'Voir une autre harmonie';
     bouton.style.cssText='display:block;width:100%;margin-top:16px;padding:14px;border:1px solid #c9b9a5;border-radius:12px;background:#f1e9df;color:#51463b;cursor:pointer;';
-    bouton.onclick=function(){
-      choixTenue[i]=1-choixTenue[i];
-      show(h);
+    bouton.onclick=async function(){
+      if($('harmonies').getAttribute('aria-busy')==='true')return;
+      rotationTenues[i]=(rotationTenues[i]+1)%3;
+      await show(h);
     };
     box.appendChild(bouton);
   });
@@ -634,23 +664,16 @@ roles=function(style){
     return choix[(Math.max(0,choix.indexOf(article))+tour)%choix.length];
   });
 };
-const showRotation=show;
-show=function(h){
-  showRotation(h);
-  if($('universe').value!=='mode')return;
-  document.querySelectorAll('.autre-tenue').forEach((bouton,i)=>{
-    bouton.onclick=function(){
-      rotationTenues[i]++;
-      show(h);
-    };
-  });
-};
+
 </script>
 <script>
-async function enregistrerTenue(box,i){
-  const bouton=box.querySelector('.enregistrer-tenue');
-  bouton.disabled=true;
-  bouton.textContent='Enregistrement en cours...';
+async function enregistrerTenue(box,i,cloud=false){
+const universe=$('universe').value;const title=box.querySelector('strong')?.textContent||'Mon inspiration';
+  const bouton=box.querySelector(cloud?'.sauvegarder-inspiration':'.enregistrer-tenue');
+  const controls=box.querySelectorAll('.enregistrer-tenue,.sauvegarder-inspiration');
+  if(Array.from(controls).some(b=>b.disabled))return;
+  controls.forEach(b=>b.disabled=true);
+  bouton.textContent=cloud?'Sauvegarde en cours…':'Téléchargement en cours…';
   try{
     if(!window.html2canvas){
       await new Promise((resolve,reject)=>{
@@ -662,7 +685,7 @@ async function enregistrerTenue(box,i){
       });
     }
     const canvas=await html2canvas(box,{
-      scale:2,
+      scale:3,
       backgroundColor:'#faf7f0',
       useCORS:true,
       onclone:doc=>{
@@ -674,7 +697,7 @@ async function enregistrerTenue(box,i){
     el.style.objectFit='contain';
   });
 },
-      ignoreElements:el=>el.tagName==='BUTTON'
+      ignoreElements:el=>el.tagName==='BUTTON'||el.classList.contains('prepared-download')||el.classList.contains('download-status')||el.classList.contains('studio-shopping')
     });
     const image=document.createElement('canvas');
     image.width=canvas.width;
@@ -687,100 +710,56 @@ async function enregistrerTenue(box,i){
     ctx.textAlign='center';
     ctx.fillText('Studio Inspiration',image.width/2,60);
     ctx.font='26px Georgia';
-    ctx.fillText('Ma tenue personnalisée',image.width/2,105);
+    ctx.fillText(universe==='mode'?'Ma tenue personnalisée':'Mon inspiration personnalisée',image.width/2,105);
     ctx.drawImage(canvas,0,140);
+    if(cloud){const small=document.createElement('canvas');const scale=Math.min(1,2400/Math.max(image.width,image.height));small.width=Math.round(image.width*scale);small.height=Math.round(image.height*scale);small.getContext('2d').drawImage(image,0,0,small.width,small.height);let encoded=small.toDataURL('image/jpeg',.96);for(const quality of [.92,.88,.84]){if(encoded.length<=2800000)break;encoded=small.toDataURL('image/jpeg',quality);}if(encoded.length>2800000)throw Error('image_too_large');await window.studioSaveInspiration(universe,title,encoded);alert('Inspiration enregistrée dans ton compte.');return;}
+    const blob=await new Promise(resolve=>image.toBlob(resolve,'image/png'));
+    if(!blob)throw Error('export_failed');
+    if(!box.isConnected)return;
+    const previous=box.querySelector('.prepared-download');
+    if(previous){URL.revokeObjectURL(previous.href);downloadUrls.delete(previous.href);previous.remove();}
     const lien=document.createElement('a');
-    lien.download='Studio-Inspiration-tenue-'+(i+1)+'.png';
-    lien.href=image.toDataURL('image/png');
-    document.body.appendChild(lien);
+    lien.className='prepared-download';
+    lien.download='Studio-Inspiration-'+universe+'-'+(i+1)+'.png';
+    lien.href=URL.createObjectURL(blob);downloadUrls.add(lien.href);
+    lien.textContent='Télécharger le fichier PNG';
+    lien.style.cssText='display:block;text-align:center;padding:14px;margin-top:10px;color:#654c3d;font-weight:600;text-underline-offset:4px;';
+    box.appendChild(lien);
+    let status=box.querySelector('.download-status');
+    if(!status){status=document.createElement('p');status.className='download-status';status.setAttribute('role','status');box.appendChild(status);}
+    status.textContent='Image prête. Si le téléchargement ne démarre pas, utilise le lien ci-dessus.';
+    status.style.cssText='font-size:13px;color:#75675e;text-align:center;';
     lien.click();
-    lien.remove();
   }catch(e){
     alert('Enregistrement impossible. Réessaie.');
   }finally{
-    bouton.disabled=false;
-    bouton.textContent='Enregistrer ma tenue';
+    controls.forEach(b=>b.disabled=false);
+    bouton.innerHTML=cloud?inspirationHeart:inspirationDownload;
   }
 }
+const inspirationHeart='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> Ajouter à mes inspirations';
+const inspirationDownload='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Télécharger l’image';
 const showAvantEnregistrement=show;
-show=function(h){
-  showAvantEnregistrement(h);
-  if($('universe').value!=='mode')return;
+show=async function(h){
+  if(await showAvantEnregistrement(h)===false)return false;
   document.querySelectorAll('.harmony').forEach((box,i)=>{
     if(box.querySelector('.enregistrer-tenue'))return;
+    const style='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:14px;border-radius:12px;cursor:pointer;';
+    const save=document.createElement('button');
+    save.type='button';save.className='sauvegarder-inspiration';save.innerHTML=inspirationHeart;
+    save.style.cssText=style+'border:1px solid #756653;background:#756653;color:white;';
+    save.onclick=()=>enregistrerTenue(box,i,true);
+    box.appendChild(save);
     const bouton=document.createElement('button');
-    bouton.type='button';
-    bouton.className='enregistrer-tenue';
-    bouton.textContent='Enregistrer ma tenue';
-    bouton.style.cssText='display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#756653;color:white;cursor:pointer;';
+    bouton.type='button';bouton.className='enregistrer-tenue';bouton.innerHTML=inspirationDownload;
+    bouton.style.cssText=style+'border:1px solid #756653;background:transparent;color:#51463b;';
     bouton.onclick=()=>enregistrerTenue(box,i);
     box.appendChild(bouton);
   });
 };
 </script>
 <script>
-const harmoniesMode={
-  noir:[
-    [['#f5f0e5','#292929'],['#722f37','#292929'],['#a8a8a8','#f5f0e5']],
-    [['#d8a6b2','#d5bfa5'],['#c5b5d8','#292929'],['#f5e9e2','#79543b']],
-    [['#a5b39a','#faf7f0'],['#a8bfd5','#faf7f0'],['#d5bfa5','#986a45']]
-  ],
-  blanc:[
-    [['#243b53','#986a45'],['#292929','#292929'],['#722f37','#79543b']],
-    [['#d8a6b2','#d5bfa5'],['#c5b5d8','#ae967c'],['#a8bfd5','#d5bfa5']],
-    [['#595c40','#986a45'],['#526b65','#d5bfa5'],['#b56549','#79543b']]
-  ],
-  gris:[
-    [['#243b53','#292929'],['#f5f0e5','#292929'],['#722f37','#292929']],
-    [['#d8a6b2','#f5f0e5'],['#c5b5d8','#faf7f0'],['#a8bfd5','#292929']],
-    [['#faf7f0','#292929'],['#a5b39a','#faf7f0'],['#526b65','#292929']]
-  ],
-  beige:[
-    [['#243b53','#79543b'],['#292929','#292929'],['#722f37','#79543b']],
-    [['#d8a6b2','#ae967c'],['#f5f0e5','#986a45'],['#a8bfd5','#79543b']],
-    [['#595c40','#986a45'],['#faf7f0','#79543b'],['#526b65','#986a45']]
-  ],
-  marron:[
-    [['#f5f0e5','#79543b'],['#243b53','#79543b'],['#292929','#292929']],
-    [['#d8a6b2','#d5bfa5'],['#a8bfd5','#f5f0e5'],['#f5e9e2','#ae967c']],
-    [['#a5b39a','#faf7f0'],['#595c40','#d5bfa5'],['#faf7f0','#986a45']]
-  ],
-  kaki:[
-    [['#f5f0e5','#292929'],['#292929','#986a45'],['#d5bfa5','#79543b']],
-    [['#d8a6b2','#d5bfa5'],['#f5e9e2','#ae967c'],['#f5f0e5','#986a45']],
-    [['#faf7f0','#986a45'],['#a5b39a','#f5f0e5'],['#d5bfa5','#79543b']]
-  ],
-  vert:[
-    [['#f5f0e5','#292929'],['#292929','#292929'],['#d5bfa5','#79543b']],
-    [['#d8a6b2','#d5bfa5'],['#f5e9e2','#ae967c'],['#faf7f0','#986a45']],
-    [['#a5b39a','#faf7f0'],['#f5f0e5','#986a45'],['#d5bfa5','#79543b']]
-  ],
-  marine:[
-    [['#f5f0e5','#79543b'],['#722f37','#79543b'],['#a8a8a8','#292929']],
-    [['#d8a6b2','#d5bfa5'],['#a8bfd5','#faf7f0'],['#f5e9e2','#ae967c']],
-    [['#faf7f0','#986a45'],['#d5bfa5','#79543b'],['#a8bfd5','#faf7f0']]
-  ],
-  bleu:[
-    [['#243b53','#243b53'],['#f5f0e5','#79543b'],['#292929','#292929']],
-    [['#d8a6b2','#d5bfa5'],['#f5e9e2','#ae967c'],['#c5b5d8','#faf7f0']],
-    [['#faf7f0','#986a45'],['#d5bfa5','#79543b'],['#243b53','#faf7f0']]
-  ],
-  rose:[
-    [['#292929','#292929'],['#243b53','#243b53'],['#f5f0e5','#79543b']],
-    [['#f5e9e2','#d5bfa5'],['#c5b5d8','#faf7f0'],['#a8a8a8','#faf7f0']],
-    [['#faf7f0','#986a45'],['#a5b39a','#d5bfa5'],['#d5bfa5','#79543b']]
-  ],
-  rouge:[
-    [['#292929','#292929'],['#f5f0e5','#79543b'],['#243b53','#243b53']],
-    [['#d8a6b2','#d5bfa5'],['#f5e9e2','#ae967c'],['#a8a8a8','#292929']],
-    [['#faf7f0','#986a45'],['#d5bfa5','#79543b'],['#a8bfd5','#faf7f0']]
-  ],
-  terracotta:[
-    [['#f5f0e5','#79543b'],['#292929','#292929'],['#d5bfa5','#79543b']],
-    [['#f5e9e2','#ae967c'],['#f5f0e5','#d5bfa5'],['#d5bfa5','#986a45']],
-    [['#a5b39a','#d5bfa5'],['#faf7f0','#986a45'],['#595c40','#79543b']]
-  ]
-};
+
 </script>
 <script>
 const nomCouleurFinal=name;
@@ -792,5 +771,185 @@ if(r>=190 && g>=160 && b>=125 && r-g>=15 && r-g<=45 && g-b>=10 && g-b<=45)return
   return nomCouleurFinal(h);
 };
 </script>
-</body>
+<script>
+(function(){
+ const select=document.getElementById('universe');
+ const buttons=Array.from(document.querySelectorAll('[data-atelier-universe]'));
+ function sync(){buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.atelierUniverse===select.value)));}
+ buttons.forEach(b=>b.addEventListener('click',()=>{if(select.value!==b.dataset.atelierUniverse){select.value=b.dataset.atelierUniverse;select.dispatchEvent(new Event('change',{bubbles:true}));}sync();}));
+ select.addEventListener('change',sync);sync();
+})();
+</script><script>
+/* Mode: coherent outfit families, independent of other universes. */
+ids['T-shirt / Chemisier']='Teeshirt.png';
+ids['Autre accessoire']=ids['Foulard'];
+const modeRolesBeforeAudit=roles;
+roles=function(style){
+ if($('universe').value!=='mode')return modeRolesBeforeAudit(style);
+ const p=$('piece').value,t=(rotationTenues[style]||0)%3;
+ const tops=[['Chemisier','Haut / Pull','T-shirt'],['Haut / Pull','Chemisier','Debardeur'],['T-shirt','Gilet / Cardigan','Debardeur']];
+ const bottoms=[['Pantalon / Jean','Jupe','Jean droit'],['Jupe','Pantalon / Jean','Jean droit'],['Jean droit','Pantalon / Jean','Jupe']];
+ const bags=[['Sac','Petit sac','Sac bandoulière'],['Petit sac','Sac bandoulière','Sac'],['Sac souple','Sac bandoulière','Sac']];
+ const footwear=[['Escarpins','Mocassins','Bottines'],['Ballerines','Bottines','Mocassins'],['Baskets','Mocassins','Bottines']];
+ const top=tops[style][t],bottom=bottoms[style][t],bag=bags[style][t],shoe=footwear[style][t];
+ if(p==='Robe')return [p,['Blazer','Trench','Veste'][style],bag,shoe];
+ if(p==='Veste / Manteau')return [p,top,bottom,shoe];
+ if(['Pull','Gilet / Cardigan','T-shirt / Chemisier'].includes(p))return [p,bottom,bag,shoe];
+ if(['Pantalon / Jean','Jupe'].includes(p))return [p,top,bag,shoe];
+ if(p==='Sac')return [p,top,bottom,shoe];
+ if(p==='Chaussures')return [p,top,bottom,bag];
+ return [p,top,bottom,shoe];
+};
+</script>
+<script>
+/* Shopping preview: test origin only, no merchant catalogue or price claims. */
+if(location.origin==='https://studio-inspiration-test.pages.dev'){
+ const shoppingModule=Promise.all([import('./recommendation-core.mjs'),import('./personalization-core.mjs'),import('./look-core.mjs')]).catch(()=>null);
+ const showBeforeShopping=show;
+ show=async function(h){
+  const pending=showBeforeShopping(h);
+  const request=analysisRequest;
+  const result=await pending;
+  if(result===false)return false;
+  const modules=await shoppingModule;
+  if(!modules||request!==analysisRequest||current!==h)return result;
+  const [module,personalization,look]=modules;
+  document.querySelectorAll('#harmonies .harmony').forEach(box=>{
+   if(box.querySelector('.studio-shopping'))return;
+   const entries=Array.from(box.querySelectorAll('.advice > div')).map(line=>line.textContent.trim()).filter(line=>!line.startsWith('Ton élément')&&line.includes(' : '));
+   const details=document.createElement('details');details.className='studio-shopping';details.style.cssText='margin:12px 0;padding:12px;border:1px solid #e6ded5;border-radius:12px;';
+   const summary=document.createElement('summary');summary.textContent='Rechercher des articles similaires';details.append(summary);
+   const note=document.createElement('p');note.textContent='Recherches externes : les produits, prix et disponibilités ne sont pas vérifiés.';details.append(note);
+   const items=entries.map(entry=>{const split=entry.lastIndexOf(' : ');return {id:entry,category:entry.slice(0,split),colorName:entry.slice(split+3)};});
+   const list=look.shoppingList(items).map(item=>({...item,colorName:items.find(x=>x.id===item.id)?.colorName}));
+   if(!list.length)return;
+   const budgetLabel=document.createElement('label');budgetLabel.textContent='Budget total souhaité (€), facultatif';
+   const budget=document.createElement('input');budget.type='number';budget.min='0';budget.step='1';budget.placeholder='Ex. 100';budget.style.cssText='display:block;width:100%;box-sizing:border-box;margin:6px 0;';
+   budgetLabel.append(budget);details.append(budgetLabel);
+   const status=document.createElement('p');status.setAttribute('role','status');details.append(status);
+   const criteria=document.createElement('fieldset');criteria.style.cssText='border:0;padding:0;margin:12px 0;min-width:0;';
+   const legend=document.createElement('legend');legend.textContent='Affiner les recherches shopping';criteria.append(legend);
+   const options=$('universe').value==='deco'?[['Style',['Moderne','Scandinave','Bohème','Classique']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Réception','Fêtes']]]:[['Style',['Casual','Chic','Classique','Bohème','Minimaliste']],['Saison',['Printemps','Été','Automne','Hiver']],['Occasion',['Quotidien','Travail','Soirée','Cérémonie','Vacances']]];
+   const selects=options.map(([title,values])=>{
+    const label=document.createElement('label');label.textContent=title;label.style.cssText='display:block;margin:8px 0;';
+    const select=document.createElement('select');select.style.cssText='display:block;width:100%;';select.append(new Option('Sans préférence',''));
+    values.forEach(v=>select.append(new Option(v,v)));label.append(select);criteria.append(label);return select;
+   });
+   details.append(criteria);
+   const rows=[];
+   const links=[];
+   const refine=()=>{
+    const style=selects.map(s=>s.value).filter(Boolean).join(' ');
+    links.forEach(({link,item,check})=>{
+     const search=module.shoppingSearch({category:item.category,color:item.colorName,style});
+     if(search){link.href=search.url;link.textContent=search.query+' — rechercher';check.setAttribute('aria-label','Cocher '+search.query);}
+    });
+   };
+   selects.forEach(select=>select.addEventListener('change',refine));
+   const update=()=>{
+    const checked=rows.filter(r=>r.checked&&!r.disabled).length;
+    const pref=budget.value===''?null:personalization.budgetPreference(0,budget.valueAsNumber);
+    status.textContent=checked+' / '+rows.filter(r=>!r.disabled).length+' articles cochés. '+(pref?'Budget souhaité : '+pref.max+' € (prix non vérifiés).':budget.value!==''?'Budget invalide.':'Aucun budget défini.');
+   };
+   for(const item of list){
+    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;';
+    const check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label','Cocher '+item.search.query);check.addEventListener('change',update);rows.push(check);
+    const link=document.createElement('a');link.href=item.search.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.search.query+' — rechercher';link.style.cssText='color:#51463b;text-decoration:underline;';
+    links.push({link,item,check});row.append(check,link);details.append(row);
+   }
+   // Use only existing, previously integrated mode assets; never replace the user's item.
+   if($('universe').value==='mode'){
+    const families=[['Chemisier','Haut / Pull','T-shirt','Debardeur','Gilet / Cardigan'],['Pantalon / Jean','Jean droit','Jupe'],['Escarpins','Mocassins','Bottines','Ballerines','Baskets'],['Sac','Petit sac','Sac bandoulière','Sac souple'],['Blazer','Trench','Veste']];
+    const canonical=n=>Object.keys(modelNames).find(k=>modelNames[k]===n)||n;
+    const display=n=>modelNames[n]||n;
+    const advice=Array.from(box.querySelectorAll('.advice > div'));
+    const visuals=Array.from(box.querySelectorAll('.visual > div'));
+    for(const entry of links){
+     const item=entry.item;
+     const line=advice.find(e=>e.textContent.trim()===item.id);
+     const tile=visuals.find((e,i)=>i>0&&e.children[1]?.textContent.trim()===item.category);
+     const family=families.find(f=>f.includes(canonical(item.category)));
+     const palette=JSON.parse(box.dataset.palette||'[]');
+     const matches=[...new Set(palette)].filter(c=>name(c)===item.colorName);
+     if(!line||!tile||!family||matches.length!==1)continue;
+     const button=document.createElement('button');button.type='button';button.textContent='Changer ce modèle';button.style.cssText='margin:4px 0;padding:6px;font-size:12px;';
+     button.onclick=async()=>{
+      if(box.closest('[aria-busy="true"]'))return;
+      const old=canonical(item.category);
+      const used=new Set(visuals.map(e=>canonical(e.children[1]?.textContent.trim())));
+      const alternatives=family.filter(n=>n!==old&&ids[n]&&!used.has(n));
+      if(!alternatives.length){button.textContent='Aucun autre modèle disponible';return;}
+      const next=alternatives[0],holder=tile.firstElementChild,staging=document.createElement('div');
+      const activeRequest=analysisRequest;button.disabled=true;
+      try{
+       await drawPhoto(next,matches[0],staging);
+       const canvas=staging.querySelector('canvas');
+       if(!canvas||activeRequest!==analysisRequest||!box.isConnected)return;
+       holder.replaceChildren(canvas);tile.children[1].textContent=display(next);
+       line.textContent=display(next)+' : '+item.colorName;
+       item.category=display(next);item.id=line.textContent;entry.check.checked=false;refine();update();
+      }finally{button.disabled=false;}
+     };
+     entry.link.parentElement.append(button);
+    }
+   }
+   if($('universe').value==='mode'){
+    const palette=JSON.parse(box.dataset.palette||'[]');
+    const accent=palette[2]||palette[1];
+    const neutral=palette[1];
+    const extra=document.createElement('details');extra.className='studio-shopping';extra.style.cssText='margin:12px 0;padding:12px;border:1px solid #e6ded5;border-radius:12px;';
+    const heading=document.createElement('summary');heading.textContent='Compléter mon look';extra.append(heading);
+    const note=document.createElement('p');note.textContent='Suggestions complémentaires facultatives, issues de cette palette.';extra.append(note);
+    const candidates=[['Rouge à lèvres','beaute',accent],['Vernis','beaute',neutral],['Bague','bijoux',accent]];
+    const base={id:'mode-reference',universe:'mode',category:'élément de référence',color:palette[0]};
+    const result=look.completeLook([base,...candidates.filter(([n,u,c])=>ids[n]&&c).map(([n,u,c])=>({id:n,universe:u,category:n,color:c}))],palette);
+    if(result){
+     const visual=document.createElement('div');visual.className='visual';
+     for(const item of result.items.filter(x=>x.universe!=='mode')){
+      const tile=document.createElement('div'),holder=document.createElement('div');holder.className='holder';
+      const label=document.createElement('div');label.textContent=item.category+' — '+name(item.color);
+      tile.append(holder,label);visual.append(tile);drawPhoto(item.category,item.color,holder);
+      const search=module.shoppingSearch({category:item.category,color:name(item.color)});
+      if(search){const link=document.createElement('a');link.href=search.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Rechercher';tile.append(link);}
+     }
+     if(visual.children.length){extra.append(visual);box.append(extra);}
+    }
+   }
+   if($('universe').value==='deco'){
+    const decor=document.createElement('fieldset');decor.style.cssText='border:0;padding:0;margin:12px 0;';
+    const legend=document.createElement('legend');legend.textContent='Je conserve les éléments que je possède';decor.append(legend);
+    const kept=new Set();
+    const controls=[];
+    for(const entry of links){
+     const label=document.createElement('label');label.style.cssText='display:block;padding:5px 0;';
+     const input=document.createElement('input');input.type='checkbox';
+     label.append(input,document.createTextNode(' '+entry.item.category));decor.append(label);
+     controls.push({input,entry});
+     input.addEventListener('change',()=>{
+      if(input.checked){kept.add(entry.item.id);entry.check.checked=false;}else kept.delete(entry.item.id);
+      entry.check.disabled=input.checked;entry.link.parentElement.style.display=input.checked?'none':'flex';
+      decorStatus.textContent=kept.size+' élément(s) supplémentaire(s) conservé(s). Ton élément de départ est toujours conservé.';
+      update();
+     });
+    }
+    const decorStatus=document.createElement('p');decorStatus.setAttribute('role','status');decorStatus.textContent='Ton élément de départ est toujours conservé.';decor.append(decorStatus);
+    details.insertBefore(decor,criteria);
+   }
+   const copy=document.createElement('button');copy.type='button';copy.textContent='Copier ma liste shopping';copy.style.cssText='display:block;width:100%;margin-top:12px;padding:10px;';
+   copy.onclick=async()=>{
+    const remaining=links.filter(e=>!e.check.disabled&&!e.check.checked);
+    const pref=budget.value===''?null:personalization.budgetPreference(0,budget.valueAsNumber);
+    const text=['Ma liste shopping — Studio Inspiration',...(pref?['Budget souhaité : '+pref.max+' €']:[]),...remaining.map(e=>e.item.category+' — '+e.item.colorName+' : '+e.link.href),'Prix et disponibilités non vérifiés.'].join('\n');
+    try{await navigator.clipboard.writeText(text);copy.textContent='Liste copiée';}catch{copy.textContent='Copie indisponible sur cet appareil';}
+   };
+   details.append(copy);
+   budget.addEventListener('input',update);update();
+   box.append(details);
+
+  });
+  return result;
+ };
+}
+</script>
+<script type="module" src="./analytics.js"></script><script type="module" src="./account.js?v=universe-navigation6"></script></body>
 </html>

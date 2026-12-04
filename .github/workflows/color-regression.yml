@@ -1,0 +1,23 @@
+name: Color regression
+on:
+  push:
+    branches: [release/commercial-v1]
+  pull_request:
+    branches: [release/commercial-v1]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/color-core.test.mjs
+      - run: node tests/harmony-core.test.mjs
+      - run: node tests/analytics.test.mjs
+      - run: node tests/catalog-core.test.mjs
+      - run: node tests/recommendation-core.test.mjs
+      - run: node tests/personalization-core.test.mjs
+      - run: node tests/look-core.test.mjs
+      - run: node tests/decor-core.test.mjs
+      - run: node tests/quota-core.test.mjs
