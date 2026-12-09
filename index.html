@@ -317,15 +317,23 @@ return [p,'Haut / Pull',bottom,shoes];
 const downloadUrls=new Set();
 let analysisRequest=0;
 function maleColors(base,style,articles){
+const [r,g,b]=rgb(base),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
+const light='#faf7f0',stone='#d5bfa5',navy='#243b53',charcoal='#292929',brown='#604536',olive='#65715a',blue='#718ba2',grey='#666b70',taupe='#8c8175';
+const hue=d?((max===r?60*((g-b)/d):max===g?60*((b-r)/d+2):60*((r-g)/d+4))+360)%360:0;
+const family=d<18?'neutral':r>=g&&g>=b&&r-b<85&&r-b>12&&g-b<55&&r>155?'beige':hue>=75&&hue<165?'green':hue>=165&&hue<265?'blue':'warm';
+const plans={
+beige:[[navy,charcoal,stone,charcoal],[light,brown,navy,brown],[light,olive,navy,brown]],
+neutral:[[light,navy,stone,charcoal],[blue,taupe,navy,brown],[light,olive,grey,brown]],
+blue:[[light,charcoal,stone,charcoal],[light,taupe,stone,brown],[light,grey,stone,brown]],
+green:[[light,charcoal,stone,charcoal],[light,taupe,stone,brown],[light,brown,navy,brown]],
+warm:[[light,charcoal,grey,charcoal],[light,taupe,navy,brown],[light,navy,stone,brown]]
+};
+let [top,outer,bottom,leather]=plans[family][style];
 const distance=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]));
-const light='#faf7f0',stone='#d5bfa5',navy='#243b53',charcoal='#292929',brown='#604536',olive='#65715a',blue='#718ba2';
-const dark=rgb(base).reduce((a,b)=>a+b,0)/3<135;
-const leather=style===0?charcoal:brown;
-const topOptions=style===0?[light,blue,navy]:style===1?[olive,'#d8a6b2',light,blue]:[light,blue,olive,navy];
-const warmNeutral=(()=>{const [r,g,b]=rgb(base);return r>=g&&g>=b&&r-b<85&&r-b>12&&g-b<55&&r>155;})();
-const top=warmNeutral?(style===0?navy:style===1?'#faf7f0':'#faf7f0'):(topOptions.find(c=>distance(c,base)>95)||light);
-const outer=style===0?(dark?stone:navy):style===1?(dark?light:'#604536'):(dark?stone:olive);
-return articles.map((n,i)=>{if(i===0)return base;if(/Baskets|Sneakers/i.test(n))return light;if(/Mocassins|Derbies|Richelieus|boots|Bottes|Sac|Ceinture/i.test(n))return leather;if(/Veste|Blazer|Trench|Bomber|Manteau/i.test(n))return distance(outer,top)>55?outer:(style===0?charcoal:style===1?brown:olive);if(/Jean|Chino|Pantalon/i.test(n))return dark?stone:navy;return top;});
+if(distance(top,base)<65)top=[navy,charcoal,blue,taupe].find(c=>distance(c,base)>95&&distance(c,outer)>55)||grey;
+if(distance(outer,base)<55||distance(outer,top)<55)outer=[taupe,navy,olive,grey,brown,stone].find(c=>distance(c,base)>65&&distance(c,top)>65)||charcoal;
+if(distance(bottom,base)<55)bottom=l<135?stone:navy;
+return articles.map((n,i)=>{if(i===0)return base;if(/Baskets|Sneakers|Espadrilles/i.test(n))return light;if(/Mocassins|Derbies|Richelieus|boots|Bottes|Sac|Ceinture|Chaussures bateau/i.test(n))return leather;if(/Veste|Blazer|Trench|Bomber|Manteau|Imperméable|Parka/i.test(n))return outer;if(/Jean|Chino|Pantalon|Bermuda|Short/i.test(n))return bottom;return top;});
 }
 async function show(h){
 if(typeof h!=='string'||!/^#[0-9a-f]{6}$/i.test(h))return false;
