@@ -330,7 +330,7 @@ warm:[[light,charcoal,grey,charcoal],[light,taupe,navy,brown],[light,navy,stone,
 };
 let [top,outer,bottom,leather]=plans[family][style];
 const distance=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]));
-if(distance(top,base)<65)top=[navy,charcoal,blue,taupe].find(c=>distance(c,base)>95&&distance(c,outer)>55)||grey;
+if(!(family==='beige'&&style>0)&&distance(top,base)<65)top=[navy,charcoal,blue,taupe].find(c=>distance(c,base)>95&&distance(c,outer)>55)||grey;
 if(distance(outer,base)<55||distance(outer,top)<55)outer=[taupe,navy,olive,grey,brown,stone].find(c=>distance(c,base)>65&&distance(c,top)>65)||charcoal;
 if(distance(bottom,base)<55)bottom=l<135?stone:navy;
 return articles.map((n,i)=>{if(i===0)return base;if(/Baskets|Sneakers|Espadrilles/i.test(n))return light;if(/Mocassins|Derbies|Richelieus|boots|Bottes|Sac|Ceinture|Chaussures bateau/i.test(n))return leather;if(/Veste|Blazer|Trench|Bomber|Manteau|Imperméable|Parka/i.test(n))return outer;if(/Jean|Chino|Pantalon|Bermuda|Short/i.test(n))return bottom;return top;});
