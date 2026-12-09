@@ -320,11 +320,12 @@ function maleColors(base,style,articles){
 const distance=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]));
 const light='#faf7f0',stone='#d5bfa5',navy='#243b53',charcoal='#292929',brown='#604536',olive='#65715a',blue='#718ba2';
 const dark=rgb(base).reduce((a,b)=>a+b,0)/3<135;
-const leather=style===0?charcoal:style===1?brown:charcoal;
+const leather=style===0?charcoal:brown;
 const topOptions=style===0?[light,blue,navy]:style===1?[olive,'#d8a6b2',light,blue]:[light,blue,olive,navy];
-const top=topOptions.find(c=>distance(c,base)>95)||light;
+const warmNeutral=(()=>{const [r,g,b]=rgb(base);return r>=g&&g>=b&&r-b<85&&r-b>12&&g-b<55&&r>155;})();
+const top=warmNeutral?(style===0?navy:style===1?'#faf7f0':'#faf7f0'):(topOptions.find(c=>distance(c,base)>95)||light);
 const outer=style===0?(dark?stone:navy):style===1?(dark?light:'#604536'):(dark?stone:olive);
-return articles.map((n,i)=>{if(i===0)return base;if(/Baskets|Sneakers/i.test(n))return light;if(/Mocassins|Derbies|Richelieus|boots|Bottes|Sac|Ceinture/i.test(n))return leather;if(/Veste|Blazer|Trench|Bomber|Manteau/i.test(n))return distance(outer,top)>75?outer:navy;if(/Jean|Chino|Pantalon/i.test(n))return dark?stone:navy;return top;});
+return articles.map((n,i)=>{if(i===0)return base;if(/Baskets|Sneakers/i.test(n))return light;if(/Mocassins|Derbies|Richelieus|boots|Bottes|Sac|Ceinture/i.test(n))return leather;if(/Veste|Blazer|Trench|Bomber|Manteau/i.test(n))return distance(outer,top)>55?outer:(style===0?charcoal:style===1?brown:olive);if(/Jean|Chino|Pantalon/i.test(n))return dark?stone:navy;return top;});
 }
 async function show(h){
 if(typeof h!=='string'||!/^#[0-9a-f]{6}$/i.test(h))return false;
