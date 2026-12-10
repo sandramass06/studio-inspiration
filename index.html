@@ -318,22 +318,24 @@ const downloadUrls=new Set();
 let analysisRequest=0;
 function maleColors(base,style,articles){
 const [r,g,b]=rgb(base),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
-const light='#faf7f0',stone='#d5bfa5',navy='#243b53',charcoal='#292929',brown='#604536',olive='#65715a',blue='#718ba2',grey='#666b70',taupe='#8c8175';
+const light='#faf7f0',stone='#d5bfa5',navy='#243b53',black='#292929',brown='#604536',olive='#65715a',blue='#718ba2',grey='#666b70',taupe='#8c8175',camel='#c4a47b',cognac='#79543b',sand='#e2d2b8',pale='#dedede',anth='#454545';
 const hue=d?((max===r?60*((g-b)/d):max===g?60*((b-r)/d+2):60*((r-g)/d+4))+360)%360:0;
-const family=d<18?'neutral':r>=g&&g>=b&&r-b<85&&r-b>12&&g-b<55&&r>155?'beige':hue>=75&&hue<165?'green':hue>=165&&hue<265?'blue':'warm';
+const family=d<18?'neutral':r>=g&&g>=b&&r-b<85&&r-b>12&&g-b<55&&r>155?'beige':hue>=45&&hue<165?'green':hue>=165&&hue<265?'blue':hue>=265&&hue<345?'purple':hue>=15&&hue<45?'earth':'red';
 const plans={
-beige:[[navy,charcoal,stone,charcoal],[light,blue,navy,brown],[light,olive,navy,brown]],
-neutral:[[light,navy,stone,charcoal],[blue,taupe,navy,brown],[light,olive,grey,brown]],
-blue:[[light,taupe,stone,charcoal],[stone,navy,stone,brown],[light,grey,stone,brown]],
-green:[[light,navy,stone,charcoal],[stone,taupe,stone,brown],[light,grey,navy,brown]],
-warm:[[light,navy,grey,charcoal],[stone,taupe,navy,brown],[light,grey,stone,brown]]
+beige:[[navy,taupe,navy,black],[light,blue,navy,brown],[light,olive,navy,brown]],
+neutral:l<65?[[light,navy,stone,black],[blue,taupe,stone,black],[sand,olive,stone,black]]:[[navy,taupe,black,black],[blue,camel,navy,brown],[light,olive,navy,brown]],
+blue:[[light,taupe,stone,black],[stone,taupe,stone,brown],[light,camel,stone,brown]],
+green:[[light,taupe,stone,brown],[light,camel,sand,cognac],[sand,black,stone,black]],
+red:[[light,anth,stone,black],[light,camel,stone,brown],[pale,black,stone,black]],
+purple:[[light,anth,stone,black],[sand,taupe,navy,brown],[pale,navy,stone,black]],
+earth:[[light,anth,stone,black],[sand,olive,stone,brown],[light,taupe,navy,brown]]
 };
 let [top,outer,bottom,leather]=plans[family][style];
 const distance=(a,b)=>Math.hypot(...rgb(a).map((v,i)=>v-rgb(b)[i]));
-if(!(family==='beige'&&style>0)&&distance(top,base)<65)top=[navy,charcoal,blue,taupe].find(c=>distance(c,base)>95&&distance(c,outer)>55)||grey;
-if(distance(outer,base)<55||distance(outer,top)<55)outer=[taupe,navy,olive,grey,brown,stone].find(c=>distance(c,base)>65&&distance(c,top)>65)||charcoal;
-if(outer===leather)outer=[blue,taupe,grey,navy,olive,stone].find(c=>c!==leather&&distance(c,base)>55&&distance(c,top)>55)||grey;
-if(distance(bottom,base)<55)bottom=l<135?stone:navy;
+const pool=family==='green'||family==='red'?[light,sand,taupe,camel,anth,black,pale]:[light,navy,taupe,camel,olive,grey,black,stone];
+if(family!=='beige'&&distance(top,base)<40)top=pool.find(c=>distance(c,base)>65&&distance(c,outer)>55)||top;
+if(distance(outer,base)<40||distance(outer,top)<45)outer=pool.find(c=>distance(c,base)>55&&distance(c,top)>55)||outer;
+if(distance(bottom,base)<40)bottom=l<135?stone:black;
 return articles.map((n,i)=>{if(i===0)return base;if(/Baskets|Sneakers|Espadrilles/i.test(n))return light;if(/Mocassins|Derbies|Richelieus|boots|Bottes|Sac|Ceinture|Chaussures bateau/i.test(n))return leather;if(/Veste|Blazer|Trench|Bomber|Manteau|Imperméable|Parka/i.test(n))return outer;if(/Jean|Chino|Pantalon|Bermuda|Short/i.test(n))return bottom;return top;});
 }
 async function show(h){
