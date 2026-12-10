@@ -41,11 +41,12 @@ function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
 function name(h){
 h=h.toLowerCase();
 const names={'#f5f0e5':'écru','#b89a62':'doré','#252525':'noir','#d8a6b2':'rose poudré','#f5e9e2':'beige rosé','#bdb6ae':'gris taupe','#a5b39a':'vert sauge','#d5bfa5':'beige naturel','#faf7f0':'blanc cassé'};
+Object.assign(names,{'#65715a':'vert kaki grisé','#9b7773':'rose taupe','#c17b78':'rose chaud','#d69a9e':'rose poudré','#c78970':'terracotta douce','#b59a9e':'rose taupe','#b9a08c':'beige rosé','#a88e9e':'mauve grisé'});
 if(names[h])return names[h];
 const [r,g,b]=rgb(h),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
 if(max<45)return 'noir';
 if(min>235)return 'blanc';
-if(d<25)return l<100?'gris foncé':l<175?'gris moyen':'gris clair';
+if(d<25&&!(d>=15&&g>r+5&&g>b+8))return l<100?'gris foncé':l<175?'gris moyen':'gris clair';
 
 let hue=max===r?60*((g-b)/d%6):max===g?60*((b-r)/d+2):60*((r-g)/d+4);
 hue=(hue+360)%360;
@@ -66,7 +67,7 @@ if(l<100)return 'vert forêt';
 if(d<65&&l>140)return 'vert sauge';
 if(hue<100&&l<160)return 'kaki';
 }
-if(hue>=165&&hue<210&&l<130)return 'bleu pétrole';
+if(hue>=165&&hue<210&&l<130)return hue<185?'vert pétrole':'bleu pétrole';
 if(hue>=210&&hue<260&&l<100)return 'bleu marine';
 if(hue>=300&&hue<345&&d<100&&l>140)return 'vieux rose';
   }

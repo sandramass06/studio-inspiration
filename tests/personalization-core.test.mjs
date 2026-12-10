@@ -23,3 +23,6 @@ assert.deepEqual(composeInspiration({...room,criteria:['Scandinave']}),['Meuble'
 const jewelry={universe:'bijoux',slots:['Montre','Bracelet','Bague'],available:['Montre','Bracelet','Bague','Collier'],existing:['Boucles d’oreilles']};
 assert.equal(composeInspiration({...jewelry,criteria:['Chic']})[0],'Collier');
 assert.deepEqual(alternativesFor('deco','Tapis',['Tapis','Rideaux']),['Rideaux']);
+
+assert.deepEqual(composeInspiration({universe:'mode',slots:['T-shirt'],available:['T-shirt'],existing:['T-shirt'],criteria:['Chic']}),[null]);
+assert.deepEqual(composeInspiration({universe:'beaute',slots:['Blush','Vernis'],available:['Blush','Vernis','Rouge à lèvres','Fard à paupières'],existing:['Blush'],criteria:['Chic']}),['Rouge à lèvres','Fard à paupières']);
