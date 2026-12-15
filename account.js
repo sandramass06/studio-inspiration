@@ -8,9 +8,11 @@ function clearInspirationDownloads(){for(const url of inspirationDownloads)URL.r
 function inspirationDownloadUrl(encoded){const raw=atob(encoded.split(',')[1]);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));inspirationDownloads.add(url);return url;}
 let session=null, user=null, busy=false, selectedUniverse=null;
 const test=config.url==='https://nnyxfabephnwuybadlwo.supabase.co' && location.origin==='https://integration-quota-isole.studio-inspiration-test.pages.dev';
+const production=config.url==='https://hhckfginbjmoaflfqsfx.supabase.co' && location.origin==='https://studio-inspiration.pages.dev';
+const isolated=test||production;
+const purchaseEnabled=test||(production&&config.commercialEnabled===true);
 const quotaPreview=false;
-const isolated=config.url==='https://nnyxfabephnwuybadlwo.supabase.co';
-const key='studio-inspiration-isolated-session-v1';
+const key=test?'studio-inspiration-isolated-session-v1':'studio-inspiration-production-session-v1';
 const quotaStatus=document.createElement('p');quotaStatus.setAttribute('role','status');quotaStatus.hidden=true;
 document.getElementById('account-message').after(quotaStatus);
 let freeQuota=null;
@@ -20,14 +22,15 @@ const quotaOffer=document.createElement('section');quotaOffer.hidden=true;quotaO
 const offerTitle=document.createElement('h3');offerTitle.textContent='Tes 3 analyses gratuites sont utilisées';
 const offerText=document.createElement('p');offerText.textContent='Continue à explorer les quatre univers avec l’accès complet et les analyses illimitées.';
 const offerPrice=document.createElement('strong');offerPrice.textContent='Accès complet — 14,90 €';
-const offerButton=document.createElement('button');offerButton.type='button';offerButton.disabled=!test;offerButton.textContent='Débloquer Studio Inspiration+';
-const offerNote=document.createElement('p');offerNote.textContent=test?'Paiement simulé Stripe — aucune somme réelle débitée.':'Version de test : achat désactivé.';
+const offerButton=document.createElement('button');offerButton.type='button';offerButton.disabled=!purchaseEnabled;offerButton.textContent='Débloquer Studio Inspiration+';
+const offerNote=document.createElement('p');offerNote.textContent=test?'Paiement simulé Stripe — aucune somme réelle débitée.':purchaseEnabled?'Paiement unique de 14,90 € via Stripe.':'Ouverture des achats prochainement.';
 quotaOffer.append(offerTitle,offerText,offerPrice,document.createElement('br'),offerButton,offerNote);upload.before(quotaOffer);
 function renderQuota(remaining){const exhausted=remaining===0;el('photo').disabled=exhausted;upload.hidden=exhausted;upload.style.display=exhausted?'none':'';quotaOffer.hidden=!exhausted;atelierQuota.hidden=remaining===null;atelierQuota.textContent=remaining===null?'':quotaMessage(remaining);quotaStatus.textContent=remaining===null?'':quotaMessage(remaining);}
 const quotaMessage=(remaining)=>'Analyses gratuites restantes : '+remaining+' sur 3.'+(remaining===0?' L’accès complet est nécessaire pour continuer.':'');
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(path,{method='GET',body,token}={}){
+ if(!isolated)throw Error('configuration');
  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),10000);
  try{
  const response=await fetch((quotaPreview?location.origin+'/__studio_preview':config.url)+path,{method,headers:{apikey:quotaPreview?'local-preview':config.anonKey,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:controller.signal,cache:'no-store'});
@@ -71,10 +74,10 @@ async function access(){
   });
   const remaining=await quota.status();
   if(user?.id!==accountId)return;
-  freeQuota=quota;quotaStatus.hidden=false;renderQuota(remaining);buy.hidden=!test;buy.disabled=!test;buy.textContent='Acheter l’accès complet – 14,90 € (test)';
+  freeQuota=quota;quotaStatus.hidden=false;renderQuota(remaining);buy.hidden=!purchaseEnabled;buy.disabled=!purchaseEnabled;buy.textContent=test?'Acheter l’accès complet – 14,90 € (test)':'Acheter l’accès complet – 14,90 €';
   say(remaining===0?'Tes trois analyses gratuites sont utilisées.':'Ton compte est prêt à utiliser les analyses gratuites.');
   enter.hidden=false;atelier.hidden=false;
- }else{buy.hidden=false;buy.disabled=!test;buy.textContent=test?'Acheter l’accès complet – 14,90 € (test)':'Achat bientôt disponible';say('Aucun achat actif retrouvé.');}
+ }else{buy.hidden=false;buy.disabled=!purchaseEnabled;buy.textContent=test?'Acheter l’accès complet – 14,90 € (test)':purchaseEnabled?'Acheter l’accès complet – 14,90 €':'Achat bientôt disponible';say('Aucun achat actif retrouvé.');}
  diag('Session vérifiée');
 }
 function failure(){hide();say('Connexion temporairement indisponible. Réessayez.');diag('Service indisponible');form.hidden=false;form.querySelector('button').disabled=false;}
@@ -102,7 +105,7 @@ logout.onclick=async()=>{
  finally{busy=false;}
 };
 offerButton.onclick=()=>buy.click();
-buy.onclick=async()=>{if(busy||!test)return;busy=true;buy.disabled=true;try{user=await validate();if(!user){guest();return;}const data=await api('/functions/v1/checkout',{method:'POST',body:{},token:session.access_token});window.studioTrack?.('checkout_started');location.assign(checkoutUrl(data.url));}catch{say('Paiement indisponible. Réessayez.');}finally{busy=false;buy.disabled=false;}};
+buy.onclick=async()=>{if(busy||!purchaseEnabled)return;busy=true;buy.disabled=true;try{user=await validate();if(!user){guest();return;}const data=await api('/functions/v1/checkout',{method:'POST',body:{},token:session.access_token});window.studioTrack?.('checkout_started');location.assign(checkoutUrl(data.url));}catch{say('Paiement indisponible. Réessayez.');}finally{busy=false;buy.disabled=false;}};
 async function start(){
  hide();form.querySelector('button').disabled=true;diag('Vérification de la connexion');
  const url=new URL(location.href),hash=new URLSearchParams(url.hash.slice(1)),p=k=>hash.get(k)||url.searchParams.get(k);
@@ -112,9 +115,9 @@ async function start(){
  user=await validate();
  if(!user){guest(returning?'Demandez un nouveau lien si votre connexion n’a pas abouti.':undefined);return;}
  await access();
- if(url.searchParams.get('payment')==='success'&&atelier.hidden){for(let i=0;i<8&&atelier.hidden;i++){await sleep(2000);await access();}}
+ if(url.searchParams.get('payment')==='success'&&el('inspirations-open').hidden){for(let i=0;i<8&&el('inspirations-open').hidden;i++){await sleep(2000);await access();}}
  if(url.searchParams.get('payment')==='cancel'&&!buy.hidden)say('Paiement annulé. Aucun achat confirmé. Tu peux réessayer quand tu le souhaites.');
- if(url.searchParams.get('payment')==='success'&&atelier.hidden)say('Confirmation du paiement en attente. Actualise cette page dans quelques instants.');
+ if(url.searchParams.get('payment')==='success'&&el('inspirations-open').hidden)say('Confirmation du paiement en attente. Actualise cette page dans quelques instants.');
  if(returning||url.searchParams.has('payment'))el('compte').scrollIntoView();
 }
 window.addEventListener('storage',e=>{
