@@ -56,7 +56,7 @@ Deno.serve(async req=>{
    const {error}=await db.rpc('studio_apply_stripe_event',{
     p_event_id:event.id,p_kind:'paid',p_payment_id:intent.id,p_charge_id:charge.id,
     p_currency:charge.currency,p_amount:charge.amount,p_refunded:charge.amount_refunded,
-    p_user_id:userId,p_started_at:intent.created
+    p_user_id:userId,p_started_at:intent.created,p_product_verified:true
    });
    if(error)throw error;
   }
