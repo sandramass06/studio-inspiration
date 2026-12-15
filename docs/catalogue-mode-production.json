@@ -1,0 +1,1352 @@
+{
+  "version": 1,
+  "description": "Registre de production, non exposé aux clients. Aucun modèle planifié ne constitue un visuel validé.",
+  "existingReferences": [
+    {
+      "filename": "Cardigan.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "Bottines.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "Debardeur.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "Mocassins.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "Sac bandoulière.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "Teeshirt.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "Veste.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_000000000c088210ac16f1f22d431561.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_000000000cc88210b34c9132d92d9bca.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_0000000016bc821098a5a9f8046e6006.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_0000000038bc8210b1e61edd08e0c822.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_000000005d48821087e5c1a5e1425751.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_000000005e988210bccaf268ab607ef9.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000602c8210a1a66d054fe1806d.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_0000000063488210b3e7e30044049efd.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_0000000073088210bfcc31e391173203.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000774082109a5b8dfb11d0ff30.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_000000007dc08210bc3f854bf034cabc.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_000000008d7082108aa74234060f45e2.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000918482108f3a1ab38cf96688.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_0000000097f08210aa29a6f302c8a4dd.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_0000000098e48210b53b6381167e9988.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000a12c8210983485cadbc712fb.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000b3a08210bb42986a0841c7f2.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000b5e08210902b84d5d05a1913.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000b9408210b1f218fdff1c4dab.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000c3948210abe5c7fac8bd3818.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000c80482108a94fdd2c8114903.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000c96c8210b627f445de58132d.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000cae08210808e7d36520decf5.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000d0d08210b4bf5483bdf8c998.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000d39882108187e6fcc471c50d.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000d66c821095d4d1be60844700.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000d6bc8210af2e6f7929f20ea7.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000eb54821097c63b6e3a6fa353.png",
+      "status": "visual_and_rights_review_required"
+    },
+    {
+      "filename": "file_00000000f3248210a3436ef2caa3663e.png",
+      "status": "visual_and_rights_review_required"
+    }
+  ],
+  "models": [
+    {
+      "id": "femme-001",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "T-shirt col rond",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-001.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-002",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "T-shirt col V",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-002.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-003",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Débardeur",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-003.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-004",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Chemisier fluide",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-004.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-005",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Chemise cintrée",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-005.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-006",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Blouse manches ballon",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-006.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-007",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Pull col rond",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-007.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-008",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Pull col roulé",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-008.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-009",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Pull col V",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-009.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-010",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Cardigan court",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-010.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-011",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Cardigan long",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-011.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-012",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Top satin",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-012.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-013",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Polo",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-013.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-014",
+      "audience": "femme",
+      "category": "hauts",
+      "name": "Sweat",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-014.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-015",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Jean droit",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-015.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-016",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Jean slim",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-016.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-017",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Jean large",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-017.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-018",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Jean flare",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-018.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-019",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Pantalon tailleur",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-019.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-020",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Pantalon chino",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-020.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-021",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Pantalon palazzo",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-021.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-022",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Legging",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-022.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-023",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Short denim",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-023.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-024",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Jupe midi",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-024.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-025",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Jupe plissée",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-025.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-026",
+      "audience": "femme",
+      "category": "bas",
+      "name": "Jupe droite",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-026.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-027",
+      "audience": "femme",
+      "category": "robes",
+      "name": "Robe chemise",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-027.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-028",
+      "audience": "femme",
+      "category": "robes",
+      "name": "Robe portefeuille",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-028.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-029",
+      "audience": "femme",
+      "category": "robes",
+      "name": "Robe midi",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-029.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-030",
+      "audience": "femme",
+      "category": "robes",
+      "name": "Robe longue",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-030.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-031",
+      "audience": "femme",
+      "category": "robes",
+      "name": "Robe pull",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-031.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-032",
+      "audience": "femme",
+      "category": "robes",
+      "name": "Robe trapèze",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-032.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-033",
+      "audience": "femme",
+      "category": "robes",
+      "name": "Robe fourreau",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-033.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-034",
+      "audience": "femme",
+      "category": "robes",
+      "name": "Robe à bretelles",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-034.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-035",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Blazer",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-035.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-036",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Trench",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-036.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-037",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Veste denim",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-037.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-038",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Perfecto",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-038.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-039",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Manteau droit",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-039.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-040",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Doudoune",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-040.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-041",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Veste tweed",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-041.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-042",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Veste safari",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-042.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-043",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Parka",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-043.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-044",
+      "audience": "femme",
+      "category": "vestes",
+      "name": "Veste bomber",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-044.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-045",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Baskets basses",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-045.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-046",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Baskets montantes",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-046.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-047",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Ballerines",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-047.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-048",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Mocassins",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-048.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-049",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Escarpins",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-049.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-050",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Sandales plates",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-050.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-051",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Sandales talons",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-051.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-052",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Bottines",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-052.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-053",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Bottes hautes",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-053.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-054",
+      "audience": "femme",
+      "category": "chaussures",
+      "name": "Espadrilles",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-054.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-055",
+      "audience": "femme",
+      "category": "accessoires",
+      "name": "Sac bandoulière",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-055.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-056",
+      "audience": "femme",
+      "category": "accessoires",
+      "name": "Sac cabas",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-056.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-057",
+      "audience": "femme",
+      "category": "accessoires",
+      "name": "Sac seau",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-057.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-058",
+      "audience": "femme",
+      "category": "accessoires",
+      "name": "Pochette",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-058.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-059",
+      "audience": "femme",
+      "category": "accessoires",
+      "name": "Sac à dos",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-059.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "femme-060",
+      "audience": "femme",
+      "category": "accessoires",
+      "name": "Sac baguette",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/femme-060.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-001",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "T-shirt col rond",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-001.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-002",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "T-shirt col V",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-002.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-003",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Polo piqué",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-003.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-004",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Polo maille",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-004.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-005",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Chemise Oxford",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-005.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-006",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Chemise lin",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-006.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-007",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Chemise habillée",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-007.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-008",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Chemise casual",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-008.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-009",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Surchemise",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-009.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-010",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Pull col rond",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-010.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-011",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Pull col V",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-011.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-012",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Pull col roulé",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-012.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-013",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Cardigan",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-013.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-014",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Sweat col rond",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-014.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-015",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Sweat capuche",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-015.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-016",
+      "audience": "homme",
+      "category": "hauts",
+      "name": "Henley",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-016.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-017",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Jean droit",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-017.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-018",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Jean slim",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-018.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-019",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Jean tapered",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-019.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-020",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Jean large",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-020.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-021",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Chino",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-021.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-022",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Pantalon costume",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-022.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-023",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Pantalon cargo",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-023.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-024",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Pantalon lin",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-024.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-025",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Jogging",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-025.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-026",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Bermuda chino",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-026.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-027",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Short denim",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-027.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-028",
+      "audience": "homme",
+      "category": "bas",
+      "name": "Pantalon velours",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-028.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-029",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Blazer",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-029.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-030",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Veste costume",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-030.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-031",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Trench",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-031.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-032",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Manteau laine",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-032.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-033",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Parka",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-033.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-034",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Doudoune",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-034.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-035",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Veste denim",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-035.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-036",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Bomber",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-036.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-037",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Perfecto",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-037.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-038",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Veste workwear",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-038.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-039",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Veste matelassée",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-039.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-040",
+      "audience": "homme",
+      "category": "vestes",
+      "name": "Imperméable",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-040.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-041",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Baskets basses",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-041.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-042",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Baskets montantes",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-042.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-043",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Sneakers running",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-043.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-044",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Mocassins",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-044.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-045",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Derbies",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-045.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-046",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Richelieus",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-046.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-047",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Chelsea boots",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-047.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-048",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Desert boots",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-048.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-049",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Bottes lacées",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-049.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-050",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Sandales",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-050.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-051",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Espadrilles",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-051.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-052",
+      "audience": "homme",
+      "category": "chaussures",
+      "name": "Chaussures bateau",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-052.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-053",
+      "audience": "homme",
+      "category": "accessoires",
+      "name": "Sac à dos",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-053.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-054",
+      "audience": "homme",
+      "category": "accessoires",
+      "name": "Sac messenger",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-054.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-055",
+      "audience": "homme",
+      "category": "accessoires",
+      "name": "Sac week-end",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-055.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-056",
+      "audience": "homme",
+      "category": "accessoires",
+      "name": "Sacoche",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-056.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-057",
+      "audience": "homme",
+      "category": "accessoires",
+      "name": "Ceinture cuir",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-057.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-058",
+      "audience": "homme",
+      "category": "accessoires",
+      "name": "Ceinture tressée",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-058.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-059",
+      "audience": "homme",
+      "category": "accessoires",
+      "name": "Casquette",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-059.webp",
+      "mask": null,
+      "rights": "unverified"
+    },
+    {
+      "id": "homme-060",
+      "audience": "homme",
+      "category": "accessoires",
+      "name": "Écharpe",
+      "status": "visual_and_rights_review_required",
+      "asset": "assets/homme-060.webp",
+      "mask": null,
+      "rights": "unverified"
+    }
+  ]
+}
