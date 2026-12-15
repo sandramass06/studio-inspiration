@@ -29,8 +29,9 @@ begin
     return null;
   end if;
   if TG_OP = 'DELETE' then
+    if old.product <> 'studio-full' then return null; end if;
     target := old.user_id;
-  elsif not new.active then
+  elsif new.product = 'studio-full' and not new.active then
     target := new.user_id;
   end if;
   -- Auth account deletion cascades through both tables and needs no watermark.
@@ -63,10 +64,10 @@ begin
     or p_payment_id is null or p_payment_id !~ '^pi_[a-zA-Z0-9_]+$'
     or p_charge_id is null or p_charge_id !~ '^(ch|py)_[a-zA-Z0-9_]+$'
     or p_kind is null or p_kind not in ('paid', 'refund')
-    or p_currency is null or p_currency !~ '^[a-z]{3}$'
-    or p_amount is null or p_amount <= 0
+    or p_currency is distinct from 'eur'
+    or p_amount is distinct from 1490
     or p_refunded is null or p_refunded not between 0 and p_amount
-    or (p_kind = 'paid' and (p_user_id is null or p_started_at is null or p_started_at <= 0))
+    or (p_kind = 'paid' and (p_product_verified is distinct from true or p_user_id is null or p_started_at is null or p_started_at <= 0))
     or (p_kind = 'refund' and (p_user_id is not null or p_started_at is not null or p_refunded = 0))
   then
     raise exception 'Invalid Stripe event data' using errcode = '22023';
