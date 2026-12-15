@@ -1,0 +1,39 @@
+name: Public website ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c35efc7f480ff3690ccffae94172f9f6668c3a23
+      - name: Package public files only
+        run: |
+          python3 - <<'PY'
+          import pathlib, zipfile, re
+          root=pathlib.Path('.')
+          assert 'const purchaseEnabled=false;' in (root/'account.js').read_text()
+          assert re.search(r'commercialEnabled:\s*false', (root/'account-config.js').read_text())
+          allowed={'.html','.css','.js','.mjs','.webp','.png','.jpg','.jpeg','.svg','.ico','.woff','.woff2','.avif','.gif'}
+          files=[p for p in root.iterdir() if p.is_file() and p.suffix.lower() in allowed and not any(x in p.name.lower() for x in ('test','spec','server','config.local'))]
+          files += [p for p in (root/'assets').rglob('*') if p.is_file() and p.suffix.lower() in allowed and 'test' not in p.parts]
+          for name in ['_headers','_redirects','robots.txt','sitemap.xml','manifest.json','manifest.webmanifest']:
+              p=root/name
+              if p.is_file(): files.append(p)
+          assert root/'index.html' in files and root/'account.js' in files and root/'account-config.js' in files
+          with zipfile.ZipFile('/tmp/studio-inspiration-public.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for p in sorted(set(files)): z.write(p,p.as_posix())
+          with zipfile.ZipFile('/tmp/studio-inspiration-public.zip') as z:
+              assert z.testzip() is None
+              print('Public files:',len(z.namelist()))
+              print('\n'.join(z.namelist()))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-inspiration-public
+          path: /tmp/studio-inspiration-public.zip
+          retention-days: 1
