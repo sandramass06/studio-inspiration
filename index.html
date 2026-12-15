@@ -297,11 +297,25 @@ e.append(chip,label,code);
 if(click)e.onclick=()=>show(h);
 return e;
 }
+function otherRoles(u,p,style,t=0){
+const sets={deco:[['Canapé','Tapis','Meuble','Coussins','Rideaux','Fauteuil','Plaid','Mur'],['Fauteuil','Rideaux','Coussins','Meuble','Tapis','Canapé','Plaid','Mur'],['Tapis','Plaid','Fauteuil','Meuble','Coussins','Rideaux','Canapé','Mur']],bijoux:[['Collier','Boucles d’oreilles','Bracelet','Bague','Montre'],['Bracelet','Bague','Boucles d’oreilles','Collier','Montre'],['Montre','Collier','Bague','Bracelet','Boucles d’oreilles']],beaute:[['Rouge à lèvres','Fard à paupières','Blush','Vernis']]};
+const canonical=n=>({'Fauteuil classique':'Fauteuil','Tapis classique':'Tapis','Coussins classiques':'Coussins'}[n]||n);
+const rest=sets[u][u==='beaute'?0:style].filter(n=>n!==canonical(p));const offset=u==='beaute'?0:t%rest.length;return [p,...rest.slice(offset).concat(rest.slice(0,offset)).slice(0,3)];
+}
+function otherColors(u,h,style,articles,list,t=0){
+if(u==='beaute'){
+const [r,g,b]=rgb(h),cool=b>g+8&&b>r-45;
+const warm=[['#915252','#9b7773','#c17b78','#722f37'],['#b67e70','#b9a08c','#d49a82','#a87560'],['#9b6653','#a28b73','#c78970','#79504f']];
+const cold=[['#914e68','#a28b83','#b96d79','#542d3b'],['#b47b83','#b59a9e','#d69a9e','#a36b83'],['#8e5265','#a88e9e','#c98798','#79504f']];
+const keys=['Rouge à lèvres','Fard à paupières','Blush','Vernis'];const plan=(cool?cold:warm)[(style+t)%3];return articles.map((n,i)=>i===0?h:plan[keys.indexOf(n)]);
+}
+if(u==='bijoux'){const [r,g,b]=rgb(h);const silver=Math.max(r,g,b)-Math.min(r,g,b)<22&&Math.min(r,g,b)>110;const stones=silver?['#566779','#805080','#526b65']:['#79504f','#65715a','#8c8175'];return articles.map((n,i)=>i===0?h:stones[(style+t+(i===3?1:0))%3]);}
+const neutrals=['#e9dfcf','#c4a47b','#8c8175'];return articles.map((n,i)=>i===0?h:/Meuble/.test(n)?neutrals[(style+t)%3]:/Mur|Rideaux/.test(n)?'#e9dfcf':list[i]||neutrals[style]);
+}
 function roles(style){
 const p=$('piece').value,u=$('universe').value;
 if(u!=='mode'){
-const rest=items[u].filter(n=>n!==p);const offset=(style*3)%rest.length;
-return [p,...rest.slice(offset).concat(rest.slice(0,offset)).slice(0,3)];
+return otherRoles(u,p,style,rotationTenues[style]||0);
 }
 const bottom=['Pantalon / Jean','Jupe','Jean droit'][style];
 const bag=['Sac','Petit sac','Sac souple'][style];
@@ -388,8 +402,8 @@ if(close){
 }
 const articles=roles(style);
 const male=$('universe').value==='mode'&&window.studioModeGender?.()==='homme';
-const assigned=male?maleColors(h,style,articles):$('universe').value==='mode'?femaleColors(h,style,articles):null;
-if(male){title=['Chic et élégant','Décontracté et raffiné','Casual et moderne'][style];list=[...new Set(assigned)];}else if(assigned){list=[...new Set(assigned)];}
+const assigned=male?maleColors(h,style,articles):$('universe').value==='mode'?femaleColors(h,style,articles):otherColors($('universe').value,h,style,articles,list,rotationTenues[style]||0);
+if(male){title=['Chic et élégant','Décontracté et raffiné','Casual et moderne'][style];list=[...new Set(assigned)];}else if(assigned){list=[...new Set(assigned)];if($('universe').value==='deco')title=['Chic et élégant','Doux et harmonieux','Naturel et chaleureux'][style];}
 const box=document.createElement('div');box.className='harmony';box.dataset.palette=JSON.stringify(list);
 const head=document.createElement('strong');head.textContent=title;
 const row=document.createElement('div');row.className='palette';
@@ -409,7 +423,7 @@ if(i===0&&own&&url){
 const img=document.createElement('img');img.src=url;holder.append(img);
 const tag=document.createElement('small');tag.textContent='Ta photo';item.append(tag);
 }else drawPhoto(n,color,holder);
-const line=document.createElement('div');line.dataset.color=color;line.textContent=(i===0?'Ton élément — ':'')+displayName+' : '+name(color);advice.append(line);
+const line=document.createElement('div');line.dataset.color=color;line.textContent=(i===0?'Ton élément — ':'')+displayName+' : '+($('universe').value==='bijoux'&&i>0?'pierre ou cadran '+name(color)+' — monture du modèle conservée':name(color));advice.append(line);
 });
 box.append(head,row,visual,advice);$('harmonies').append(box);
 });
