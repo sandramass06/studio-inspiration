@@ -202,7 +202,7 @@ if(body.action==='status')return reply(200,{remaining:await rpc('studio_quota_st
 if(body.action==='refine'){
 const {requestId,h,universe,rotationTenues}=body;
 if(typeof requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)||typeof h!=='string'||!/^#[0-9a-f]{6}$/i.test(h)||!['mode','deco','beaute','bijoux'].includes(universe)||!Array.isArray(rotationTenues)||rotationTenues.length!==3||!rotationTenues.every(n=>Number.isInteger(n)&&n>=0&&n<3))return reply(400,{error:'invalid'});
-const q=await fetch(url+'/rest/v1/studio_quota_requests?select=result&user_id=eq.'+encodeURIComponent(user.id)+'&request_id=eq.'+encodeURIComponent(requestId)+'&status=eq.done',{headers:sh});
+const q=await fetch(url+'/rest/v1/studio_quota_requests?select=result&user_id=eq.'+encodeURIComponent(user.id)+'&request_id=eq.'+encodeURIComponent(requestId)+'&state=eq.done',{headers:sh});
 if(!q.ok)throw Error('quota lookup');
 const rows=await q.json();
 if(rows.length!==1||rows[0].result?.universe!==universe)return reply(403,{error:'analysis_required'});
