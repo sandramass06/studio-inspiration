@@ -420,7 +420,7 @@ const holder=document.createElement('div');holder.className='holder';
 const label=document.createElement('div');label.textContent=displayName;
 item.append(holder,label);visual.append(item);
 if(i===0&&own&&url){
-const img=document.createElement('img');img.src=url;holder.append(img);
+const img=document.createElement('img');img.src=url;img.dataset.studioOriginal='true';holder.append(img);
 const tag=document.createElement('small');tag.textContent='Ta photo';item.append(tag);
 }else drawPhoto(n,color,holder);
 const line=document.createElement('div');line.dataset.color=color;line.textContent=(i===0?'Ton élément — ':'')+displayName+' : '+($('universe').value==='bijoux'&&i>0?'pierre ou cadran '+name(color)+' — monture du modèle conservée':name(color));advice.append(line);
@@ -808,11 +808,30 @@ const universe=$('universe').value;const title=box.querySelector('strong')?.text
         document.head.appendChild(s);
       });
     }
+    // Snapshot the original into a self-contained data URL before cloning.
+    const originals=await Promise.all(Array.from(box.querySelectorAll('img[data-studio-original]')).map(async img=>{
+      await img.decode();
+      if(!img.naturalWidth||!img.naturalHeight)throw Error('original_photo_missing');
+      const c=document.createElement('canvas');
+      const ratio=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+      c.width=Math.max(1,Math.round(img.naturalWidth*ratio));
+      c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      return c.toDataURL('image/png');
+    }));
+    if(!box.isConnected)return;
     const canvas=await html2canvas(box,{
       scale:3,
       backgroundColor:'#faf7f0',
       useCORS:true,
-      onclone:doc=>{
+      onclone:async(doc,clonedBox)=>{
+  const targets=Array.from(clonedBox.querySelectorAll('img[data-studio-original]'));
+  if(targets.length!==originals.length)throw Error('original_photo_clone_missing');
+  await Promise.all(targets.map(async(img,j)=>{
+    img.src=originals[j];
+    await img.decode();
+    if(!img.naturalWidth)throw Error('original_photo_decode_failed');
+  }));
   doc.querySelectorAll('.holder img,.holder canvas').forEach(el=>{
     el.style.width='auto';
     el.style.height='auto';
