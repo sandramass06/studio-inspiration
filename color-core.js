@@ -96,16 +96,17 @@ function jewelryName(h){
 }
 function extractJewelry(data,w,h){
  const step=Math.max(1,Math.ceil(Math.sqrt(w*h/30000)));
- const bins=new Map(), samples=[];let total=0;
+ const bins=new Map(), samples=[], edgeBins=new Map();let total=0,edgeTotal=0;
  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
   const i=(y*w+x)*4;if(data[i+3]<128)continue;total++;
   const c=[data[i],data[i+1],data[i+2]],label=jewelryName(hex(c));
   samples.push({x,y,c,label});
+  if(x<step||y<step||x>=w-step||y>=h-step){edgeTotal++;edgeBins.set(label,(edgeBins.get(label)||0)+1);}
   if(!['doré','or rose (teinte)','cuivré'].includes(label))continue;
   const key=label;let v=bins.get(key);if(!v){v={n:0,sum:[0,0,0],x:0,y:0};bins.set(key,v);}
   v.n++;v.x+=x;v.y+=y;c.forEach((a,j)=>v.sum[j]+=a);
  }
- const metals=[...bins.values()].filter(v=>v.n>=Math.max(8,total*.008)).sort((a,b)=>b.n-a.n);
+ const metals=[...bins.entries()].filter(([label,v])=>v.n>=Math.max(8,total*.008)&&(edgeBins.get(label)||0)<edgeTotal*.35).map(([,v])=>v).sort((a,b)=>b.n-a.n);
  if(!metals.length)return extract(data,w,h);
  const primary=metals[0],cx=primary.x/primary.n,cy=primary.y/primary.n;
  const radius=Math.min(w,h)*.24;
