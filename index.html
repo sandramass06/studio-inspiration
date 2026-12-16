@@ -90,7 +90,7 @@ small{color:#75675e}
 <small>Ta photo reste sur ton appareil. Modèles générés par IA. Couleurs approximatives.</small>
 <p><small>Version 0.9</small></p>
 </section><footer class="site-footer">Studio Inspiration · Version de validation</footer></main>
-<script src="./color-core.js"></script>
+<script src="./color-core.js?v=bijoux-20261216"></script>
 <script>
 const $=id=>document.getElementById(id);
 const items={
@@ -236,7 +236,7 @@ return cache[n];
 function hex(a){return '#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
 function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
 function mix(a,b,t){return hex(rgb(a).map((v,i)=>v*(1-t)+rgb(b)[i]*t))}
-function name(h){return StudioColors.name(h)}
+function name(h){return $('universe').value==='bijoux'?StudioColors.jewelryName(h):StudioColors.name(h)}
 const photoRenders=new Map();
 async function drawPhoto(n,h,holder){
 const msg=document.createElement('small');
@@ -459,7 +459,7 @@ const s=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight));
 canvas.width=Math.max(1,Math.round(img.naturalWidth*s));canvas.height=Math.max(1,Math.round(img.naturalHeight*s));
 ctx.drawImage(img,0,0,canvas.width,canvas.height);
 const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-const top=StudioColors.extract(d,canvas.width,canvas.height).map(h=>[h]);
+const top=($('universe').value==='bijoux'?StudioColors.extractJewelry:StudioColors.extract)(d,canvas.width,canvas.height).map(h=>[h]);
 $('colors').replaceChildren();top.forEach(([h])=>$('colors').append(swatch(h,true)));
 img.hidden=false;$('results').hidden=false;
 show(top.length?top[0][0]:'#ffffff');
