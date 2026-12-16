@@ -132,24 +132,34 @@ window.addEventListener('storage',e=>{
 });
 start().catch(failure);
 
+let photoSession=null;
+window.studioResetPhotoSession=()=>{photoSession=null;};
 window.studioAnalyze=async(h,universe,rotationTenues)=>{
  const u=await validate();if(!u)throw Error('auth');
  const input={h,universe,rotationTenues};
  if(freeQuota){
   const quota=freeQuota;
-  const remaining=await quota.status();
-  if(quota!==freeQuota)throw Error('auth');
-  renderQuota(remaining);
-  const retry=quota.canRetry(input);
-  if(!remaining&&!retry)throw Error('quota_exhausted');
-  if(!retry&&!window.confirm('Cette action peut utiliser une de tes '+remaining+' analyses gratuites restantes. Continuer ?'))throw Error('quota_cancelled');
-  const outcome=await quota.analyze(input);
-  if(quota!==freeQuota)throw Error('auth');
-  if(outcome.kind==='pending')throw Error('quota_pending');
-  if(outcome.premium===true){renderQuota(null);quotaStatus.textContent='Accès premium — analyses illimitées';return outcome.result;}
-  renderQuota(outcome.remaining);
-  if(outcome.kind==='exhausted')throw Error('quota_exhausted');
-  return outcome.result;
+  const token=session.access_token;
+  if(!photoSession||photoSession.user!==u.id||photoSession.universe!==universe)photoSession={user:u.id,universe,id:crypto.randomUUID(),initial:input,ready:false,task:null};
+  const p=photoSession;
+  if(!p.ready){
+   if(!p.task)p.task=(async()=>{
+    const remaining=await quota.status();
+    if(photoSession!==p||quota!==freeQuota)throw Error('auth');
+    if(!remaining&&!p.attempted)throw Error('quota_exhausted');
+    if(!p.attempted&&!window.confirm('Cette photo utilise une analyse gratuite. Les changements de couleur sont inclus. Continuer ?'))throw Error('quota_cancelled');
+    p.attempted=true;
+    const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'analyze',requestId:p.id,...p.initial},token});
+    if(photoSession!==p||quota!==freeQuota)throw Error('auth');
+    if(!outcome.result)throw Error(outcome.kind==='pending'?'quota_pending':'quota_exhausted');
+    p.ready=true;renderQuota(outcome.remaining);return outcome.result;
+   })();
+   let first;try{first=await p.task;}finally{p.task=null;}
+   if(JSON.stringify(input)===JSON.stringify(p.initial))return first;
+  }
+  const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'refine',requestId:p.id,...input},token});
+  if(photoSession!==p||quota!==freeQuota||!outcome.result)throw Error('auth');
+  renderQuota(outcome.remaining);return outcome.result;
  }
  const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'analyze',requestId:crypto.randomUUID(),...input},token:session.access_token});
  if(!outcome.premium||!outcome.result)throw Error('access_changed');const result=outcome.result;
