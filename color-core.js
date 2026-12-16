@@ -83,5 +83,30 @@ if(hue<300)return 'violet';
 return 'rose';
 }
 
-root.StudioColors={extract,lab,dist,name};
+
+// Jewelry-specific heuristic: prioritize warm metallic pixels and nearby detail,
+// not the dominant neutral screenshot background. Never infer metal composition.
+function jewelryName(h){
+ const [r,g,b]=rgb(h),d=Math.max(r,g,b)-Math.min(r,g,b);
+ if(r>=g&&g>b+18&&r-b>=30&&r-g<=65&&r>=115)return 'doré';
+ if(r>g+18&&r>b+15&&Math.abs(g-b)<22&&r>=145)return 'or rose (teinte)';
+ if(r>g+30&&g>b+12&&r<205)return 'cuivré';
+ if(d<=22&&r>=100&&r<235)return 'gris argenté';
+ return name(h);
+}
+function extractJewelry(data,w,h){
+ const step=Math.max(1,Math.ceil(Math.sqrt(w*h/30000)));
+ const bins=new Map();let total=0;
+ for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+  const i=(y*w+x)*4;if(data[i+3]<128)continue;total++;
+  const c=[data[i],data[i+1],data[i+2]],label=jewelryName(hex(c));
+  if(!['doré','or rose (teinte)','cuivré'].includes(label))continue;
+  const key=label;let v=bins.get(key);if(!v){v={n:0,sum:[0,0,0]};bins.set(key,v);}
+  v.n++;c.forEach((a,j)=>v.sum[j]+=a);
+ }
+ const metals=[...bins.values()].filter(v=>v.n>=Math.max(8,total*.008)).sort((a,b)=>b.n-a.n);
+ if(!metals.length)return extract(data,w,h);
+ return metals.map(v=>hex(v.sum.map(a=>a/v.n))).slice(0,3);
+}
+root.StudioColors={extract,lab,dist,name,jewelryName,extractJewelry};
 })(globalThis);
