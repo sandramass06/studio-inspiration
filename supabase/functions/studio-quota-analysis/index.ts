@@ -199,8 +199,17 @@ const rpc=async(name,body)=>{const r=await fetch(url+'/rest/v1/rpc/'+name,{metho
 const isPremium=async id=>{const r=await fetch(url+'/rest/v1/entitlements?select=product&product=eq.studio-full&active=eq.true&user_id=eq.'+encodeURIComponent(id),{headers:sh});if(!r.ok)throw Error('entitlement');return (await r.json()).length>0};
 const body=await req.json();
 if(body.action==='status')return reply(200,{remaining:await rpc('studio_quota_status',{p_user:user.id}),premium:await isPremium(user.id)});
+if(body.action==='refine'){
+const {requestId,h,universe,rotationTenues}=body;
+if(typeof requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)||typeof h!=='string'||!/^#[0-9a-f]{6}$/i.test(h)||!['mode','deco','beaute','bijoux'].includes(universe)||!Array.isArray(rotationTenues)||rotationTenues.length!==3||!rotationTenues.every(n=>Number.isInteger(n)&&n>=0&&n<3))return reply(400,{error:'invalid'});
+const q=await fetch(url+'/rest/v1/studio_quota_requests?select=result&user_id=eq.'+encodeURIComponent(user.id)+'&request_id=eq.'+encodeURIComponent(requestId)+'&status=eq.done',{headers:sh});
+if(!q.ok)throw Error('quota lookup');
+const rows=await q.json();
+if(rows.length!==1||rows[0].result?.universe!==universe)return reply(403,{error:'analysis_required'});
+return reply(200,{result:{palettes:calculate(h.toLowerCase(),universe,rotationTenues)},remaining:await rpc('studio_quota_status',{p_user:user.id})});
+}
 if(body.action!=='analyze')return reply(400,{error:'action'});
-const result=await analyzeWithQuota({user,requestId:body.requestId,payload:body},{isPremium,reserve:(id,r,f)=>rpc('studio_quota_reserve',{p_user:id,p_request:r,p_fingerprint:f}),finish:(id,r,a,v)=>rpc('studio_quota_finish',{p_user:id,p_request:r,p_attempt:a,p_result:v}),analyze:async i=>({palettes:calculate(i.h,i.universe,i.rotationTenues)}),validateResult:r=>Array.isArray(r?.palettes)&&r.palettes.length===3&&r.palettes.every(p=>Array.isArray(p)&&typeof p[0]==='string'&&Array.isArray(p[1])&&p[1].length===4&&p[1].every(c=>/^#[0-9a-f]{6}$/i.test(c)))});
+const result=await analyzeWithQuota({user,requestId:body.requestId,payload:body},{isPremium,reserve:(id,r,f)=>rpc('studio_quota_reserve',{p_user:id,p_request:r,p_fingerprint:f}),finish:(id,r,a,v)=>rpc('studio_quota_finish',{p_user:id,p_request:r,p_attempt:a,p_result:v}),analyze:async i=>({palettes:calculate(i.h,i.universe,i.rotationTenues),universe:i.universe}),validateResult:r=>Array.isArray(r?.palettes)&&r.palettes.length===3&&r.palettes.every(p=>Array.isArray(p)&&typeof p[0]==='string'&&Array.isArray(p[1])&&p[1].length===4&&p[1].every(c=>/^#[0-9a-f]{6}$/i.test(c)))});
 return reply(result.status,result);
 }catch{return reply(503,{error:'unavailable'})}
 });
