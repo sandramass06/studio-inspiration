@@ -238,14 +238,26 @@ function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
 function mix(a,b,t){return hex(rgb(a).map((v,i)=>v*(1-t)+rgb(b)[i]*t))}
 function name(h){return $('universe').value==='bijoux'?StudioColors.jewelryName(h):StudioColors.name(h)}
 const photoRenders=new Map();
-async function drawPhoto(n,h,holder){
+let jewelryPhotoColors=[];
+function jewelryMetal(h){
+ const candidates=[...jewelryPhotoColors,h].map(c=>StudioColors.jewelryName(c));
+ return candidates.includes('doré')?'doré':candidates.includes('or rose (teinte)')?'or rose':candidates.includes('cuivré')?'cuivré':candidates.includes('gris argenté')?'argenté':null;
+}
+function jewelryMountPixel(r,g,b,stoneMask,metal){
+ if(!metal||metal==='doré')return [r,g,b];
+ const m=Math.max(0,Math.min(1,(r-b-28)/25))*Math.max(0,Math.min(1,(g-b-12)/20))*Math.max(0,Math.min(1,(250-Math.min(r,g,b))/20))*(1-stoneMask);
+ const l=.2126*r+.7152*g+.0722*b;
+ const offsets=metal==='argenté'?[0,0,0]:metal==='or rose'?[18,-5,-9]:[20,-9,-22];
+ return [r,g,b].map((v,j)=>v*(1-m)+Math.max(0,Math.min(255,l+offsets[j]))*m);
+}
+async function drawPhoto(n,h,holder,metal=null){
 const msg=document.createElement('small');
 holder.append(msg);
 if(!ids[n]&&n!=='__pilot_png__'){msg.textContent='Modèle photo à venir';return}
 msg.textContent='Chargement...';
 try{
 const a=await loadAsset(n),src=a.data;
-const key=n+'|'+h,cached=photoRenders.get(key);
+const key=n+'|'+h+'|'+(metal||''),cached=photoRenders.get(key);
 if(cached){const copy=document.createElement('canvas');copy.width=cached.width;copy.height=cached.height;copy.getContext('2d').drawImage(cached,0,0);msg.replaceWith(copy);return;}
 const c=document.createElement('canvas');
 c.width=src.width;c.height=src.height;
@@ -272,7 +284,9 @@ const gain=footwear?(delta<0?.85:.65):jewel?(light<65?.22:.55):(shirt?(delta<0?.
 for(let j=0;j<3;j++){
 const v=Math.max(0,Math.min(255,centers[j]+delta*gain));
 d.data[i+j]=src.data[i+j]*(1-mask)+v*mask;
-}}
+}
+if(metal&&(jewel||n==='Montre')){const adjusted=jewelryMountPixel(r,g,b,mask,metal);for(let j=0;j<3;j++)d.data[i+j]=adjusted[j]*(1-mask)+d.data[i+j]*mask;}
+}
 c.getContext('2d').putImageData(d,0,0);
 photoRenders.set(key,c);
 if(photoRenders.size>24)photoRenders.delete(photoRenders.keys().next().value);
@@ -309,7 +323,11 @@ const warm=[['#915252','#9b7773','#c17b78','#722f37'],['#b67e70','#b9a08c','#d49
 const cold=[['#914e68','#a28b83','#b96d79','#542d3b'],['#b47b83','#b59a9e','#d69a9e','#a36b83'],['#8e5265','#a88e9e','#c98798','#79504f']];
 const keys=['Rouge à lèvres','Fard à paupières','Blush','Vernis'];const plan=(cool?cold:warm)[(style+t)%3];return articles.map((n,i)=>i===0?h:plan[keys.indexOf(n)]);
 }
-if(u==='bijoux'){const [r,g,b]=rgb(h);const silver=Math.max(r,g,b)-Math.min(r,g,b)<22&&Math.min(r,g,b)>110;const stones=silver?['#566779','#805080','#526b65']:['#79504f','#65715a','#8c8175'];return articles.map((n,i)=>i===0?h:stones[(style+t+(i===3?1:0))%3]);}
+if(u==='bijoux'){
+ const silver=jewelryMetal(h)==='argenté';
+ const plans=silver?[[['#233d65','#e6e5e3'],['#573c79','#d4d8df'],['#165b66','#e4e6e7']],[['#c9a9c8','#f1e4eb'],['#a8c4d6','#dce9ed'],['#b6b7d8','#ece6f0']],[['#527b70','#536e8b'],['#426d88','#819e9c'],['#637c55','#a4b8c5']]]:[[['#253b65','#e9dfc9'],['#702d43','#e9d8bd'],['#294d49','#e8d6ac']],[['#d5a5a9','#f1dfcf'],['#b9a2c6','#eee0d5'],['#d5b68f','#f3e5d2']],[['#58765c','#a87851'],['#357b79','#b4a078'],['#71834e','#bc9168']]];
+ const p=plans[style][t%3];return articles.map((n,i)=>i===0?h:p[i===3?1:0]);
+}
 const neutrals=['#e9dfcf','#c4a47b','#8c8175'];return articles.map((n,i)=>i===0?h:/Meuble/.test(n)?neutrals[(style+t)%3]:/Mur|Rideaux/.test(n)?'#e9dfcf':list[i]||neutrals[style]);
 }
 function roles(style){
@@ -422,8 +440,8 @@ item.append(holder,label);visual.append(item);
 if(i===0&&own&&url){
 const img=document.createElement('img');img.src=url;img.dataset.studioOriginal='true';holder.append(img);
 const tag=document.createElement('small');tag.textContent='Ta photo';item.append(tag);
-}else drawPhoto(n,color,holder);
-const line=document.createElement('div');line.dataset.color=color;line.textContent=(i===0?'Ton élément — ':'')+displayName+' : '+($('universe').value==='bijoux'&&i>0?'pierre ou cadran '+name(color)+' — monture du modèle conservée':name(color));advice.append(line);
+}else drawPhoto(n,color,holder,$('universe').value==='bijoux'?jewelryMetal(h):null);
+const line=document.createElement('div');line.dataset.color=color;line.textContent=(i===0?'Ton élément — ':'')+displayName+' : '+($('universe').value==='bijoux'&&i>0?(n==='Montre'?'cadran ':'pierre ')+StudioColors.name(color)+' — '+(jewelryMetal(h)?'monture '+jewelryMetal(h):'monture du modèle conservée'):name(color)+($('universe').value==='bijoux'&&i===0&&jewelryMetal(h)?' — teinte métallique '+jewelryMetal(h):''));advice.append(line);
 });
 box.append(head,row,visual,advice);$('harmonies').append(box);
 });
@@ -431,6 +449,7 @@ harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');
 }
 document.querySelectorAll('input[name="display"]').forEach(r=>r.onchange=()=>{if(current)show(current)});
 function resetAtelier(){
+ jewelryPhotoColors=[];
  window.studioResetPhotoSession?.();
  analysisRequest++;current=null;
  const img=$('preview');img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute('src');
@@ -460,6 +479,7 @@ canvas.width=Math.max(1,Math.round(img.naturalWidth*s));canvas.height=Math.max(1
 ctx.drawImage(img,0,0,canvas.width,canvas.height);
 const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;
 const top=($('universe').value==='bijoux'?StudioColors.extractJewelry:StudioColors.extract)(d,canvas.width,canvas.height).map(h=>[h]);
+jewelryPhotoColors=$('universe').value==='bijoux'?top.map(([h])=>h):[];
 $('colors').replaceChildren();top.forEach(([h])=>$('colors').append(swatch(h,true)));
 img.hidden=false;$('results').hidden=false;
 show(top.length?top[0][0]:'#ffffff');
