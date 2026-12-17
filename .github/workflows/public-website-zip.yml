@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3b251bb61c9e9fbf4b19e3190d96f00c3f027d8e
+          ref: 5ed18297595d12f665fa206f89297dd564d1df5f
       - name: Package public files only
         run: |
           python3 - <<'PY'
