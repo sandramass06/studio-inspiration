@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {quotaDecision as q} from '../quota-core.mjs';
+const req={id:'a',fingerprint:'x'};
+const row=(id,status,fingerprint='x')=>({id,status,fingerprint});
+assert.deepEqual(q([],req),{kind:'reserve',remaining:2});
+assert.equal(q([row('a','completed')],req).kind,'replay');
+assert.equal(q([row('a','pending')],req).kind,'pending');
+assert.equal(q([row('a','failed')],req).kind,'reserve');
+assert.equal(q([row('a','completed','y')],req).kind,'conflict');
+const full=[row('b','completed'),row('c','pending'),row('d','completed')];
+assert.equal(q(full,req).kind,'exhausted');
+assert.equal(q(full,{...req,premium:true}).kind,'premium');
+assert.equal(q([], {id:'',fingerprint:'x'}).kind,'invalid');
+assert.equal(q(full.slice(0,2),req).remaining,0);
