@@ -382,7 +382,7 @@ try{
   entry[1].every(color=>typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color))
  ))throw new Error('invalid_palettes');
 }catch(e){if(request===analysisRequest){harmonyArea.textContent={
- quota_exhausted:'Tu as utilisé tes trois analyses gratuites.',
+ quota_exhausted:'Tu as utilisé tes trois analyses gratuites. L’accès complet est nécessaire pour une nouvelle photo.',
  quota_cancelled:'Analyse annulée. Aucune analyse gratuite utilisée.',
  quota_pending:'Analyse en cours. Réessaie dans un instant.'
 }[e.message]||'Analyse indisponible. Vérifie ta connexion et ton accès.';harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');}return false;}
@@ -431,6 +431,7 @@ harmonyArea.style.minHeight='';harmonyArea.removeAttribute('aria-busy');
 }
 document.querySelectorAll('input[name="display"]').forEach(r=>r.onchange=()=>{if(current)show(current)});
 function resetAtelier(){
+ window.studioResetPhotoSession?.();
  analysisRequest++;current=null;
  const img=$('preview');img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute('src');
  if(url){URL.revokeObjectURL(url);url=null;}
@@ -446,6 +447,7 @@ document.addEventListener('studio-account-reset',resetAtelier);
 $('piece').onchange=()=>{if(current)show(current)};
 $('photo').onchange=function(){
 if(!this.files[0])return;
+window.studioResetPhotoSession?.();
 analysisRequest++;current=null;$('harmonies').style.minHeight='';$('harmonies').removeAttribute('aria-busy');$('results').hidden=true;$('preview').hidden=true;
 $('status').textContent='Analyse en cours...';
 if(url)URL.revokeObjectURL(url);
@@ -1243,7 +1245,7 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
  };
 }
 </script>
-<script type="module" src="./analytics.js"></script><script type="module" src="./account.js?v=finalisation-v1"></script><script>
+<script type="module" src="./analytics.js"></script><script type="module" src="./account.js?v=photo-session-20261222"></script><script>
 if ((['studio-inspiration-test.pages.dev','localhost','127.0.0.1'].includes(location.hostname)||location.hostname.endsWith('.studio-inspiration-test.pages.dev')) && new URLSearchParams(location.search).get('mode-preview')==='1') {
  const preview=document.createElement('section');preview.style.cssText='max-width:1000px;margin:24px auto;padding:16px;background:#faf7f2';
  const heading=document.createElement('h2');heading.textContent='Catalogue Mode — aperçu de test';preview.append(heading);

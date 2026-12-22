@@ -1,6 +1,6 @@
 import {config} from './account-config.js';
 import {checkoutUrl} from './account-core.mjs';
-import {createQuotaClient} from './quota-client-core.mjs';
+import {createQuotaClient,createPhotoSessionClient} from './quota-client-core.mjs?v=photo-session-20261222';
 const el=id=>document.getElementById(id), say=t=>el('account-message').textContent=t, diag=t=>el('auth-diagnostic').textContent=t;
 const form=el('account-form'), logout=el('account-logout'), buy=el('account-buy'), enter=el('account-enter'), atelier=el('atelier');
 const inspirationDownloads=new Set();
@@ -14,17 +14,19 @@ const key='studio-inspiration-isolated-session-v1';
 const quotaStatus=document.createElement('p');quotaStatus.setAttribute('role','status');quotaStatus.hidden=true;
 document.getElementById('account-message').after(quotaStatus);
 let freeQuota=null;
+const photoSessions=createPhotoSessionClient();
+window.studioResetPhotoSession=()=>photoSessions.reset();
 const atelierQuota=document.createElement('p');atelierQuota.setAttribute('role','status');atelierQuota.hidden=true;
 const upload=el('photo').closest('.atelier-upload');upload.before(atelierQuota);
 const quotaOffer=document.createElement('section');quotaOffer.hidden=true;quotaOffer.style.cssText='padding:18px;margin:12px 0;border:1px solid #c9b9a5;border-radius:14px;background:#faf5ee;color:#382e25;';
 const offerTitle=document.createElement('h3');offerTitle.textContent='Tes 3 analyses gratuites sont utilisées';
-const offerText=document.createElement('p');offerText.textContent='Continue à explorer les quatre univers avec l’accès complet et les analyses illimitées.';
+const offerText=document.createElement('p');offerText.textContent='Si une photo est déjà analysée, tu peux encore modifier ses couleurs. Pour analyser une nouvelle photo, débloque l’accès complet.';
 const offerPrice=document.createElement('strong');offerPrice.textContent='Accès complet — 14,90 €';
 const offerButton=document.createElement('button');offerButton.type='button';offerButton.disabled=!test;offerButton.textContent='Débloquer Studio Inspiration+';
 const offerNote=document.createElement('p');offerNote.textContent=test?'Paiement simulé Stripe — aucune somme réelle débitée.':'Version de test : achat désactivé.';
 quotaOffer.append(offerTitle,offerText,offerPrice,document.createElement('br'),offerButton,offerNote);upload.before(quotaOffer);
 function renderQuota(remaining){const exhausted=remaining===0;el('photo').disabled=exhausted;upload.hidden=exhausted;upload.style.display=exhausted?'none':'';quotaOffer.hidden=!exhausted;atelierQuota.hidden=remaining===null;atelierQuota.textContent=remaining===null?'':quotaMessage(remaining);quotaStatus.textContent=remaining===null?'':quotaMessage(remaining);}
-const quotaMessage=(remaining)=>'Analyses gratuites restantes : '+remaining+' sur 3.'+(remaining===0?' L’accès complet est nécessaire pour continuer.':'');
+const quotaMessage=(remaining)=>'Analyses gratuites restantes : '+remaining+' sur 3.'+(remaining===0?' L’accès complet est nécessaire pour analyser une nouvelle photo.':'');
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(path,{method='GET',body,token}={}){
@@ -72,7 +74,7 @@ async function access(){
   const remaining=await quota.status();
   if(user?.id!==accountId)return;
   freeQuota=quota;quotaStatus.hidden=false;renderQuota(remaining);buy.hidden=!test;buy.disabled=!test;buy.textContent='Acheter l’accès complet – 14,90 € (test)';
-  say(remaining===0?'Tes trois analyses gratuites sont utilisées.':'Ton compte est prêt à utiliser les analyses gratuites.');
+  say(remaining===0?'Tes trois analyses gratuites sont utilisées. L’accès complet permet d’analyser de nouvelles photos.':'Ton compte est prêt à utiliser les analyses gratuites.');
   enter.hidden=false;atelier.hidden=false;
  }else{buy.hidden=false;buy.disabled=!test;buy.textContent=test?'Acheter l’accès complet – 14,90 € (test)':'Achat bientôt disponible';say('Aucun achat actif retrouvé.');}
  diag('Session vérifiée');
@@ -130,25 +132,21 @@ window.addEventListener('storage',e=>{
 start().catch(failure);
 
 window.studioAnalyze=async(h,universe,rotationTenues)=>{
- const u=await validate();if(!u)throw Error('auth');
+ const revision=photoSessions.revision();
+ const u=await validate();if(!u||revision!==photoSessions.revision())throw Error('auth');
  const input={h,universe,rotationTenues};
  if(freeQuota){
   const quota=freeQuota;
-  const remaining=await quota.status();
-  if(quota!==freeQuota)throw Error('auth');
-  renderQuota(remaining);
-  const retry=quota.canRetry(input);
-  if(!remaining&&!retry)throw Error('quota_exhausted');
-  if(!retry&&!window.confirm('Cette action peut utiliser une de tes '+remaining+' analyses gratuites restantes. Continuer ?'))throw Error('quota_cancelled');
-  const outcome=await quota.analyze(input);
-  if(quota!==freeQuota)throw Error('auth');
-  if(outcome.kind==='pending')throw Error('quota_pending');
-  if(outcome.premium===true){renderQuota(null);quotaStatus.textContent='Accès premium — analyses illimitées';return outcome.result;}
-  renderQuota(outcome.remaining);
-  if(outcome.kind==='exhausted')throw Error('quota_exhausted');
-  return outcome.result;
+  const check=()=>{if(quota!==freeQuota||revision!==photoSessions.revision())throw Error('auth');};
+  const request=async(action,body)=>{
+   const active=await validate();check();if(active?.id!==u.id)throw Error('auth');
+   const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action,...body},token:session.access_token});
+   check();return outcome;
+  };
+  return photoSessions.analyze(input,{revision,owner:u.id,request,confirm:message=>window.confirm(message),onRemaining:remaining=>{check();renderQuota(remaining);if(remaining===null)quotaStatus.textContent='Accès premium — analyses illimitées';}});
  }
  const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'analyze',requestId:crypto.randomUUID(),...input},token:session.access_token});
+ if(revision!==photoSessions.revision())throw Error('auth');
  if(!outcome.premium||!outcome.result)throw Error('access_changed');const result=outcome.result;
  window.studioTrack?.('analysis_completed',universe);return result;
 };
