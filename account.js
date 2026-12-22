@@ -7,7 +7,7 @@ const inspirationDownloads=new Set();
 function clearInspirationDownloads(){for(const url of inspirationDownloads)URL.revokeObjectURL(url);inspirationDownloads.clear();}
 function inspirationDownloadUrl(encoded){const raw=atob(encoded.split(',')[1]);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));inspirationDownloads.add(url);return url;}
 let session=null, user=null, busy=false, selectedUniverse=null;
-let accessRevision=0, accessTier=null, accessAccount=null, quotaRevision=0;
+let accessRevision=0, accessTier=null, accessAccount=null, quotaRevision=0, accessSuspended=false;
 let initialized=false, refreshing=false, refreshRun=0, lastAccessCheck=0;
 const refreshButton=document.createElement('button');
 refreshButton.type='button';refreshButton.textContent='Actualiser mes accès';refreshButton.hidden=true;
@@ -59,7 +59,7 @@ async function validateSession(){
  catch(e){if([400,401,403].includes(e.status)){clear();return null;}throw e;}
 }
 function validate(){return locked(validateSession);}
-function hide(){accessTier=null;accessAccount=null;refreshButton.hidden=true;freeQuota=null;renderQuota(null);quotaStatus.hidden=true;clearInspirationDownloads();el("inspirations-open").hidden=true;el("inspirations").hidden=true;el("inspirations-list").replaceChildren();buy.hidden=true;enter.hidden=true;atelier.hidden=true;}
+function hide(){accessSuspended=false;accessTier=null;accessAccount=null;refreshButton.hidden=true;freeQuota=null;renderQuota(null);quotaStatus.hidden=true;clearInspirationDownloads();el("inspirations-open").hidden=true;el("inspirations").hidden=true;el("inspirations-list").replaceChildren();buy.hidden=true;enter.hidden=true;atelier.hidden=true;}
 function resetAtelier(){document.dispatchEvent(new Event('studio-account-reset'));}
 function guest(message='Connecte-toi pour retrouver tes achats.'){accessRevision++;hide();resetAtelier();form.hidden=false;form.querySelector('button').disabled=false;logout.hidden=true;el('account-email-label').textContent='';say(message);diag('Session absente');}
 function validRemaining(value){return Number.isInteger(value)&&value>=0&&value<=3;}
@@ -81,14 +81,14 @@ async function access(revision=++accessRevision){
   hide();
   accessTier=tier;accessAccount=accountId;
  }
- refreshButton.hidden=false;
+ accessSuspended=false;refreshButton.hidden=false;
  if(tier==='paid'){
   el('inspirations-open').hidden=false;enter.hidden=false;atelier.hidden=false;
   say('Accès complet retrouvé. Aucun nouvel achat nécessaire.');
  }else if(tier==='free'){
   if(!same||!freeQuota)freeQuota=createQuotaClient(async(action,body)=>{
    const active=await validate();
-   if(active?.id!==accountId||accessAccount!==accountId||accessTier!=='free')throw new Error('auth');
+   if(active?.id!==accountId||accessAccount!==accountId||accessTier!=='free'||accessSuspended)throw new Error('auth');
    return api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action,...body},token:session.access_token});
   });
   quotaStatus.hidden=false;
@@ -103,7 +103,25 @@ async function access(revision=++accessRevision){
  lastAccessCheck=Date.now();
  diag('Session vérifiée');return true;
 }
-function failure(){accessRevision++;hide();resetAtelier();say('Connexion temporairement indisponible. Réessayez.');diag('Service indisponible');form.hidden=false;form.querySelector('button').disabled=false;refreshButton.hidden=!read();}
+function suspendAccess(){
+ // Preserve only the in-memory photo/request ID of a previously verified account.
+ // No private view or new request is allowed until rights are verified again.
+ accessSuspended=true;atelier.hidden=true;enter.hidden=true;buy.hidden=true;
+ quotaStatus.hidden=true;clearInspirationDownloads();libraryRequest++;
+ el('inspirations-open').hidden=true;el('inspirations').hidden=true;el('inspirations-list').replaceChildren();
+}
+function failure(error){
+ accessRevision++;
+ const transient=error?.message!=='invalid_access'&&(!error?.status||error.status>=500||error.status===429);
+ if(transient&&accessTier&&read()){
+  suspendAccess();say('Connexion temporairement indisponible. Actualise tes accès pour reprendre ton analyse.');
+  form.hidden=true;refreshButton.hidden=false;
+ }else{
+  hide();resetAtelier();say('Connexion temporairement indisponible. Réessayez.');
+  form.hidden=false;form.querySelector('button').disabled=false;refreshButton.hidden=!read();
+ }
+ diag('Service indisponible');
+}
 async function refreshAccess({force=false}={}){
  if(!initialized||busy)return;
  if(!force&&(refreshing||Date.now()-lastAccessCheck<15000))return;
@@ -117,7 +135,7 @@ async function refreshAccess({force=false}={}){
   if(user?.id!==active.id){hide();resetAtelier();}
   user=active;
   await access(revision);
- }catch{if(revision===accessRevision)failure();}
+ }catch(error){if(revision===accessRevision)failure(error);}
  finally{if(run===refreshRun){refreshing=false;refreshButton.disabled=false;}}
 }
 refreshButton.onclick=()=>void refreshAccess({force:true});
@@ -163,6 +181,7 @@ async function start(){
 window.addEventListener('storage',e=>{
  if(e.key!==key||!initialized||busy)return;
  if(!read()){session=null;user=null;refreshRun++;refreshing=false;refreshButton.disabled=false;guest();return;}
+ if(accessTier)suspendAccess();
  void refreshAccess({force:true});
 });
 window.addEventListener('focus',()=>{if(read())void refreshAccess();});
@@ -172,8 +191,10 @@ start().catch(failure).finally(()=>{initialized=true;});
 let photoSession=null;
 window.studioResetPhotoSession=()=>{photoSession=null;};
 window.studioAnalyze=async(h,universe,rotationTenues)=>{
+ if(accessSuspended)throw Error('access_unverified');
  const u=await validate();if(!u){user=null;guest();throw Error('auth');}
  if(u.id!==accessAccount){await refreshAccess({force:true});throw Error('access_changed');}
+ if(accessSuspended)throw Error('access_unverified');
  const input={h,universe,rotationTenues};
  if(freeQuota){
   const quota=freeQuota;
@@ -183,12 +204,12 @@ window.studioAnalyze=async(h,universe,rotationTenues)=>{
   if(!p.ready){
    if(!p.task)p.task=(async()=>{
     const remaining=await quota.status();
-    if(photoSession!==p||quota!==freeQuota)throw Error('auth');
+    if(photoSession!==p||quota!==freeQuota||accessSuspended||read()?.access_token!==token)throw Error('auth');
     if(!remaining&&!p.attempted)throw Error('quota_exhausted');
     if(!p.attempted&&!window.confirm('Cette photo utilise une analyse gratuite. Les changements de couleur sont inclus. Continuer ?'))throw Error('quota_cancelled');
     p.attempted=true;
     const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'analyze',requestId:p.id,...p.initial},token});
-    if(photoSession!==p||quota!==freeQuota)throw Error('auth');
+    if(photoSession!==p||quota!==freeQuota||accessSuspended||read()?.access_token!==token)throw Error('auth');
     if(validRemaining(outcome.remaining)){quotaRevision++;renderQuota(outcome.remaining);}
     if(outcome.premium===true){await refreshAccess({force:true});throw Error('access_changed');}
     if(!outcome.result)throw Error(outcome.kind==='pending'?'quota_pending':'quota_exhausted');
@@ -198,13 +219,13 @@ window.studioAnalyze=async(h,universe,rotationTenues)=>{
    if(JSON.stringify(input)===JSON.stringify(p.initial))return first;
   }
   const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'refine',requestId:p.id,...input},token});
-  if(photoSession!==p||quota!==freeQuota||!outcome.result)throw Error('auth');
+  if(photoSession!==p||quota!==freeQuota||accessSuspended||read()?.access_token!==token||!outcome.result)throw Error('auth');
   if(!validRemaining(outcome.remaining))throw Error('invalid_quota');quotaRevision++;renderQuota(outcome.remaining);return outcome.result;
  }
  if(accessTier!=='paid')throw Error('access_changed');
  const token=session.access_token;
- const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'analyze',requestId:crypto.randomUUID(),...input},token});
- if(read()?.access_token!==token||accessAccount!==u.id||accessTier!=='paid')throw Error('auth');
+ const outcome=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'analyze_premium',requestId:crypto.randomUUID(),...input},token});
+ if(read()?.access_token!==token||accessAccount!==u.id||accessTier!=='paid'||accessSuspended)throw Error('auth');
  if(!outcome.premium||!outcome.result){await refreshAccess({force:true});throw Error('access_changed');}const result=outcome.result;
  window.studioTrack?.('analysis_completed',universe);return result;
 };
@@ -213,10 +234,10 @@ const library=el('inspirations'), list=el('inspirations-list'), message=el('insp
 const libraryButton='display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border:1px solid #756653;border-radius:12px;font:inherit;cursor:pointer;';
 function libraryIcon(type){const paths={eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'};return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[type]+'</svg>';}
 let libraryRequest=0;
-async function librarySession(){if(!isolated)throw Error('configuration');const u=await validate();if(!u)throw Error('auth');const token=session.access_token;const status=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'status'},token});if(status?.premium!==true||read()?.access_token!==token)throw Error('premium_required');return {u,token};}
+async function librarySession(){if(!isolated)throw Error('configuration');if(accessSuspended||accessTier!=='paid')throw Error('premium_required');const u=await validate();if(!u||u.id!==accessAccount||accessSuspended)throw Error('auth');const token=session.access_token;const status=await api('/functions/v1/studio-quota-analysis',{method:'POST',body:{action:'status'},token});if(status?.premium!==true||read()?.access_token!==token||accessSuspended||accessTier!=='paid'||u.id!==accessAccount)throw Error('premium_required');return {u,token};}
 if(isolated)window.studioSaveInspiration=async(universe,title,image)=>{const {u,token}=await librarySession();await api('/rest/v1/studio_inspirations',{method:'POST',token,body:{user_id:u.id,universe,title,image}});window.studioTrack?.('inspiration_saved',universe);if(!library.hidden)await loadLibrary();};
-async function loadLibrary(){const n=++libraryRequest;clearInspirationDownloads();list.replaceChildren();message.textContent='Chargement…';try{const {u,token}=await librarySession();const rows=await api('/rest/v1/studio_inspirations?select=id,universe,title,created_at&order=created_at.desc&limit=100'+(filter.value?'&universe=eq.'+encodeURIComponent(filter.value):''),{token});if(n!==libraryRequest||library.hidden||read()?.access_token!==token)return;message.textContent=rows.length?'':'Aucune inspiration enregistrée.';for(const row of rows){const card=document.createElement('div');card.className='harmony';const title=document.createElement('strong');title.textContent=row.title+' — '+({mode:'Mode',deco:'Décoration',beaute:'Maquillage',bijoux:'Bijoux'}[row.universe]);card.append(title);const date=document.createElement('p');date.textContent='Enregistrée le '+new Date(row.created_at).toLocaleDateString('fr-FR');date.style.cssText='font-size:13px;color:#756653;margin:6px 0 14px;';card.append(date);const view=document.createElement('button');view.innerHTML=libraryIcon('eye')+' Consulter';view.style.cssText=libraryButton+'background:#756653;color:white;';view.onclick=async()=>{try{const {token}=await librarySession();const data=await api('/rest/v1/studio_inspirations?select=image&id=eq.'+encodeURIComponent(row.id),{token});if(library.hidden||!data[0]||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data[0].image))return;const img=document.createElement('img');img.src=data[0].image;img.style.cssText='display:block;width:100%;height:auto;border-radius:12px;margin-top:16px;';const a=document.createElement('a');a.className='cta';a.href=inspirationDownloadUrl(data[0].image);a.download='Studio-Inspiration.jpg';a.innerHTML=libraryIcon('download')+' Télécharger l’image';a.style.cssText=libraryButton+'background:transparent;color:#51463b;text-decoration:none;margin-top:12px;';card.append(img,a);view.disabled=true;}catch{message.textContent='Consultation impossible.';}};const del=document.createElement('button');del.innerHTML=libraryIcon('trash')+' Supprimer';del.style.cssText=libraryButton+'background:transparent;color:#80534c;border-color:#cbb5ac;';del.onclick=async()=>{if(!confirm('Supprimer cette inspiration ?'))return;try{const {token}=await librarySession();await api('/rest/v1/studio_inspirations?id=eq.'+encodeURIComponent(row.id),{method:'DELETE',token});await loadLibrary();}catch{message.textContent='Suppression impossible.';}};const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;';actions.append(view,del);card.append(actions);list.append(card);}}catch{if(n===libraryRequest)message.textContent='Chargement impossible. Réessaie.';}}
-el('inspirations-open').onclick=()=>{if(!isolated)return;library.hidden=false;library.scrollIntoView({block:'start'});loadLibrary();};filter.onchange=loadLibrary;
+async function loadLibrary(){const n=++libraryRequest;clearInspirationDownloads();list.replaceChildren();message.textContent='Chargement…';try{const {u,token}=await librarySession();const rows=await api('/rest/v1/studio_inspirations?select=id,universe,title,created_at&order=created_at.desc&limit=100'+(filter.value?'&universe=eq.'+encodeURIComponent(filter.value):''),{token});if(n!==libraryRequest||library.hidden||read()?.access_token!==token)return;message.textContent=rows.length?'':'Aucune inspiration enregistrée.';for(const row of rows){const card=document.createElement('div');card.className='harmony';const title=document.createElement('strong');title.textContent=row.title+' — '+({mode:'Mode',deco:'Décoration',beaute:'Maquillage',bijoux:'Bijoux'}[row.universe]);card.append(title);const date=document.createElement('p');date.textContent='Enregistrée le '+new Date(row.created_at).toLocaleDateString('fr-FR');date.style.cssText='font-size:13px;color:#756653;margin:6px 0 14px;';card.append(date);const view=document.createElement('button');view.innerHTML=libraryIcon('eye')+' Consulter';view.style.cssText=libraryButton+'background:#756653;color:white;';view.onclick=async()=>{try{const {token}=await librarySession();const data=await api('/rest/v1/studio_inspirations?select=image&id=eq.'+encodeURIComponent(row.id),{token});if(library.hidden||accessSuspended||read()?.access_token!==token||!data[0]||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data[0].image))return;const img=document.createElement('img');img.src=data[0].image;img.style.cssText='display:block;width:100%;height:auto;border-radius:12px;margin-top:16px;';const a=document.createElement('a');a.className='cta';a.href=inspirationDownloadUrl(data[0].image);a.download='Studio-Inspiration.jpg';a.innerHTML=libraryIcon('download')+' Télécharger l’image';a.style.cssText=libraryButton+'background:transparent;color:#51463b;text-decoration:none;margin-top:12px;';card.append(img,a);view.disabled=true;}catch{message.textContent='Consultation impossible.';}};const del=document.createElement('button');del.innerHTML=libraryIcon('trash')+' Supprimer';del.style.cssText=libraryButton+'background:transparent;color:#80534c;border-color:#cbb5ac;';del.onclick=async()=>{if(!confirm('Supprimer cette inspiration ?'))return;try{const {token}=await librarySession();await api('/rest/v1/studio_inspirations?id=eq.'+encodeURIComponent(row.id),{method:'DELETE',token});await loadLibrary();}catch{message.textContent='Suppression impossible.';}};const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;';actions.append(view,del);card.append(actions);list.append(card);}}catch{if(n===libraryRequest)message.textContent='Chargement impossible. Réessaie.';}}
+el('inspirations-open').onclick=()=>{if(!isolated||accessSuspended||accessTier!=='paid')return;library.hidden=false;library.scrollIntoView({block:'start'});loadLibrary();};filter.onchange=loadLibrary;
 
 // Pre-launch feature: kept disabled until the contract and delivery checks are complete.
 if(config.withdrawalEnabled===true&&isolated&&typeof config.withdrawalSupportEmail==='string'&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.withdrawalSupportEmail)){

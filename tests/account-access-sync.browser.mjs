@@ -13,7 +13,7 @@ const account={id:'fixture-account-A',email:'studio@example.invalid',email_confi
 const session={access_token:'fixture-token',refresh_token:'fixture-refresh'};
 const browser=await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const context=await browser.newContext({viewport:{width:393,height:873},isMobile:true,hasTouch:true,serviceWorkers:'block'});
-let premium=true,remaining=3, malformed=false, expire=false, statusCalls=0, analyses=0, refinements=0, checkoutCalls=0, waitStatus=null;
+let premium=true,remaining=3, malformed=false, offline=false, expire=false, statusCalls=0, analyses=0, refinements=0, checkoutCalls=0, waitStatus=null;
 let releaseStatus,seenStatus;
 let lastRequest;
 await context.route('**/*',async route=>{
@@ -39,8 +39,11 @@ await context.route('**/*',async route=>{
   const data=req.postDataJSON();
   if(data.action==='status'){
    statusCalls++;
-   json=malformed?{premium:'true'}:{premium,remaining};
+   json=malformed?{premium:'true'}:{premium,remaining};if(offline){status=503;json={error:'unavailable'};}
    if(waitStatus){const pending=waitStatus;waitStatus=null;seenStatus();await pending;}
+  }else if(data.action==='analyze_premium'){
+   if(!premium){status=409;json={kind:'access_changed',premium:false};}
+   else json={premium:true,result:{palettes:['A','B','C'].map(title=>[title,[data.h,'#27598d','#913e5c','#d0bdad']])}};
   }else{
    if(data.action==='analyze'){analyses++;lastRequest=data.requestId;if(!premium)remaining--;}
    if(data.action==='refine'){refinements++;assert.equal(data.requestId,lastRequest);}
@@ -71,7 +74,9 @@ try{
  assert.equal(analyses,1);assert.equal(remaining,2);
  const imageInput=await page.locator('#photo').inputValue();
  const imageSrc=await page.locator('#preview').getAttribute('src');
- await sync();
+ offline=true;await sync();await textIncludes(msg,'Connexion temporairement indisponible');
+ assert.equal(await page.locator('#atelier').isHidden(),true);
+ offline=false;await sync();
  assert.equal(await page.locator('#photo').inputValue(),imageInput);
  assert.equal(await page.locator('#preview').getAttribute('src'),imageSrc);
  assert.equal(await page.locator('#harmonies .harmony').count(),3);
@@ -81,6 +86,11 @@ try{
  premium=true;await sync();await textIncludes(msg,'Accès complet retrouvé');
  assert.equal(await lib.isVisible(),true);assert.equal(await page.locator('#photo').inputValue(),'');
  console.log('PASS accès complet restauré automatiquement dans le parcours');
+ const before=analyses,creditsBefore=remaining;premium=false;
+ await assert.rejects(page.evaluate(()=>window.studioAnalyze('#881122','mode',[0,0,0])),/access_changed/);
+ assert.equal(analyses,before);assert.equal(remaining,creditsBefore);assert.equal(await lib.isHidden(),true);
+ premium=true;await sync();await textIncludes(msg,'Accès complet retrouvé');
+ console.log('PASS analyse premium refusée sans consommation gratuite');
  malformed=true;await sync();await textIncludes(msg,'Connexion temporairement indisponible');
  assert.equal(await lib.isHidden(),true);assert.equal(await page.locator('#atelier').isHidden(),true);
  malformed=false;await sync();await textIncludes(msg,'Accès complet retrouvé');

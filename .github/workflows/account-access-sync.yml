@@ -6,6 +6,10 @@ on:
       - account.js
       - account-core.mjs
       - quota-client-core.mjs
+      - quota-server-core.mjs
+      - supabase/functions/studio-quota-analysis/**
+      - tests/quota-server-core.test.mjs
+      - tests/quota-edge-access.test.mjs
       - tests/account-access-sync.test.mjs
       - tests/account-access-sync.browser.mjs
       - .github/workflows/account-access-sync.yml
@@ -20,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test account.test.mjs tests/quota-client-core.test.mjs tests/account-access-sync.test.mjs
+      - run: node --test account.test.mjs tests/quota-client-core.test.mjs tests/quota-server-core.test.mjs tests/quota-edge-access.test.mjs tests/account-access-sync.test.mjs
       - run: npm install --no-save --ignore-scripts playwright@1.62.1
       - run: npx --no-install playwright install --with-deps chromium
       - run: node tests/account-access-sync.browser.mjs

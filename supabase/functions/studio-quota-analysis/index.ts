@@ -208,8 +208,8 @@ const rows=await q.json();
 if(rows.length!==1||rows[0].result?.universe!==universe)return reply(403,{error:'analysis_required'});
 return reply(200,{result:{palettes:calculate(h.toLowerCase(),universe,rotationTenues)},remaining:await rpc('studio_quota_status',{p_user:user.id})});
 }
-if(body.action!=='analyze')return reply(400,{error:'action'});
-const result=await analyzeWithQuota({user,requestId:body.requestId,payload:body},{isPremium,reserve:(id,r,f)=>rpc('studio_quota_reserve',{p_user:id,p_request:r,p_fingerprint:f}),finish:(id,r,a,v)=>rpc('studio_quota_finish',{p_user:id,p_request:r,p_attempt:a,p_result:v}),analyze:async i=>({palettes:calculate(i.h,i.universe,i.rotationTenues),universe:i.universe}),validateResult:r=>Array.isArray(r?.palettes)&&r.palettes.length===3&&r.palettes.every(p=>Array.isArray(p)&&typeof p[0]==='string'&&Array.isArray(p[1])&&p[1].length===4&&p[1].every(c=>/^#[0-9a-f]{6}$/i.test(c)))});
+if(!['analyze','analyze_premium'].includes(body.action))return reply(400,{error:'action'});
+const result=await analyzeWithQuota({user,requestId:body.requestId,payload:body,premiumOnly:body.action==='analyze_premium'},{isPremium,reserve:(id,r,f)=>rpc('studio_quota_reserve',{p_user:id,p_request:r,p_fingerprint:f}),finish:(id,r,a,v)=>rpc('studio_quota_finish',{p_user:id,p_request:r,p_attempt:a,p_result:v}),analyze:async i=>({palettes:calculate(i.h,i.universe,i.rotationTenues),universe:i.universe}),validateResult:r=>Array.isArray(r?.palettes)&&r.palettes.length===3&&r.palettes.every(p=>Array.isArray(p)&&typeof p[0]==='string'&&Array.isArray(p[1])&&p[1].length===4&&p[1].every(c=>/^#[0-9a-f]{6}$/i.test(c)))});
 return reply(result.status,result);
 }catch{return reply(503,{error:'unavailable'})}
 });
