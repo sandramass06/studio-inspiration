@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+// Exercise the real account module with a small DOM/auth transport double.
+// No browser, network, real user, payment or persistent database is required.
+test('synchronization of account access, quota and stale responses',async()=>{
+ class Element extends EventTarget{
+  constructor(){super();this.hidden=false;this.disabled=false;this.style={};this.textContent='';this.children=[];this.value='';}
+  querySelector(){return this.button??=new Element();}
+  closest(){return this.parent??=new Element();}
+  setAttribute(){}
+  after(){}
+  before(){}
+  append(...nodes){this.children.push(...nodes);}
+  replaceChildren(...nodes){this.children=nodes;}
+  scrollIntoView(){}
+ }
+ const elements=new Map(),storage=new Map(),doc=new EventTarget(),win=new EventTarget();
+ doc.getElementById=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
+ doc.createElement=()=>new Element();doc.createTextNode=text=>text;doc.querySelectorAll=()=>[];doc.visibilityState='visible';
+ win.confirm=()=>true;
+ Object.assign(globalThis,{document:doc,window:win,location:new URL('https://studio-inspiration.pages.dev/'),localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
+ const key='studio-inspiration-production-session-v1',session={access_token:'test-token',refresh_token:'test-refresh'};
+ const account={id:'fixture-account-A',email:'studio@example.invalid',email_confirmed_at:'confirmed'};
+ storage.set(key,JSON.stringify(session));
+ const el=doc.getElementById;let refresh;
+ const logout=el('account-logout');logout.after=button=>{refresh=button;};
+ let premium=true,remaining=3,malformed=false,expired=false,analyses=0,refines=0,pause=null,arrive,release,requestId,resets=0;
+ doc.addEventListener('studio-account-reset',()=>resets++);
+ globalThis.fetch=async(url,options)=>{
+  const path=new URL(url).pathname;
+  let result={},status=200;
+  if(path==='/auth/v1/user'){status=expired?401:200;result=account;}
+  else if(path==='/auth/v1/token'){status=400;}
+  else if(path==='/auth/v1/logout'){status=204;}
+  else if(path==='/functions/v1/studio-quota-analysis'){
+   const body=JSON.parse(options.body);
+   if(body.action==='status'){
+    result=malformed?{premium:'true'}:{premium,remaining};
+    if(pause){const pending=pause;pause=null;arrive();await pending;}
+   }else if(body.action==='analyze'){analyses++;requestId=body.requestId;if(!premium)remaining--;result={premium,remaining,result:{palettes:[]}};}
+   else if(body.action==='refine'){refines++;assert.equal(body.requestId,requestId);result={remaining,result:{palettes:[]}};}
+   else assert.fail('Unexpected analysis action');
+  }else assert.fail('Unexpected network request: '+path);
+  return new Response(status===204?null:JSON.stringify(result),{status,headers:{'Content-Type':'application/json'}});
+ };
+ const until=async condition=>{for(let n=0;n<200;n++){if(condition())return;await new Promise(r=>setTimeout(r,5));}assert.fail('Timed out waiting for account state');};
+ const msg=()=>el('account-message').textContent;
+ await import('../account.js');
+ await until(()=>msg().includes('Accès complet retrouvé'));
+ await new Promise(r=>setImmediate(r)); // allow the initial start() finally to settle.
+ assert.equal(el('inspirations-open').hidden,false);assert.equal(el('account-buy').hidden,true);
+ const sync=async()=>{refresh.onclick();await until(()=>!refresh.disabled);};
+ premium=false;await sync();assert.equal(el('inspirations-open').hidden,true);assert.equal(el('photo').disabled,false);
+ const resetsBefore=resets;
+ await win.studioAnalyze('#881122','mode',[0,0,0]);assert.equal(remaining,2);assert.equal(analyses,1);
+ await sync();assert.equal(resets,resetsBefore);
+ await win.studioAnalyze('#123456','mode',[0,0,0]);assert.equal(remaining,2);assert.equal(refines,1);assert.equal(analyses,1);
+ remaining=0;const realNow=Date.now;
+ try{const advanced=realNow()+16000;Date.now=()=>advanced;win.dispatchEvent(new Event('focus'));await until(()=>el('photo').disabled);}
+ finally{Date.now=realNow;}
+ assert.equal(resets,resetsBefore);assert.equal(analyses,1);await until(()=>!refresh.disabled);
+ premium=true;await sync();assert.equal(el('inspirations-open').hidden,false);assert.ok(resets>resetsBefore);
+ malformed=true;await sync();assert.equal(el('atelier').hidden,true);assert.equal(el('inspirations-open').hidden,true);
+ malformed=false;await sync();assert.equal(el('inspirations-open').hidden,false);
+ pause=new Promise(r=>{release=r;});
+ const arrived=new Promise(r=>{arrive=r;});
+ refresh.onclick();await arrived;
+ storage.delete(key);const changed=new Event('storage');Object.defineProperty(changed,'key',{value:key});win.dispatchEvent(changed);
+ await until(()=>logout.hidden);release();await new Promise(r=>setTimeout(r,20));
+ assert.equal(el('inspirations-open').hidden,true);assert.equal(el('atelier').hidden,true);
+ assert.match(msg(),/Connecte-toi/);
+ storage.set(key,JSON.stringify(session));win.dispatchEvent(changed);
+ await until(()=>msg().includes('Accès complet retrouvé'));
+ expired=true;await sync();assert.equal(storage.has(key),false);assert.equal(el('inspirations-open').hidden,true);
+});
