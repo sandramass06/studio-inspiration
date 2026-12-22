@@ -243,6 +243,27 @@ function jewelryMetal(h){
  const candidates=[...jewelryPhotoColors,h].map(c=>StudioColors.jewelryName(c));
  return candidates.includes('doré')?'doré':candidates.includes('or rose (teinte)')?'or rose':candidates.includes('cuivré')?'cuivré':candidates.includes('gris argenté')?'argenté':null;
 }
+// Suggested stones use a chromatic vocabulary, not the photo's metal detector.
+const jewelryStoneNames=Object.freeze({
+ '#233d65':'bleu marine','#e6e5e3':'blanc nacré','#573c79':'violet améthyste','#d4d8df':'gris perle','#165b66':'bleu pétrole','#e4e6e7':'gris très clair',
+ '#c9a9c8':'mauve doux','#f1e4eb':'rose très pâle','#a8c4d6':'bleu pastel','#dce9ed':'bleu glacier','#b6b7d8':'bleu lavande','#ece6f0':'lilas très clair',
+ '#527b70':'vert sauge profond','#536e8b':'bleu ardoise','#426d88':'bleu grisé','#819e9c':'vert d’eau grisé','#637c55':'vert mousse','#a4b8c5':'bleu gris clair',
+ '#253b65':'bleu marine','#e9dfc9':'beige crème','#702d43':'bordeaux','#e9d8bd':'beige champagne','#294d49':'vert pétrole','#e8d6ac':'beige sable',
+ '#d5a5a9':'rose poudré','#f1dfcf':'beige rosé','#b9a2c6':'mauve doux','#eee0d5':'beige rosé','#d5b68f':'beige chaud','#f3e5d2':'écru',
+ '#58765c':'vert naturel','#a87851':'brun caramel','#357b79':'bleu-vert','#b4a078':'beige taupe','#71834e':'vert olive','#bc9168':'camel'
+});
+function jewelryStoneName(h){
+ return jewelryStoneNames[h.toLowerCase()]||StudioColors.name(h);
+}
+function jewelryDescription(n,i,color,h){
+ const metal=jewelryMetal(h);
+ const metalTint=({doré:'dorée',argenté:'argentée','or rose':'or rose',cuivré:'cuivrée'})[metal];
+ if(i===0)return 'couleur sélectionnée : '+StudioColors.jewelryName(color)+(metalTint?' — teinte métallique suggérée : '+metalTint:'');
+ const watch=n==='Montre';
+ const support=watch?'boîtier':'monture';
+ const supportTint=metalTint;
+ return (watch?'cadran':'pierre')+' : '+jewelryStoneName(color)+' — '+(metalTint?support+' de teinte '+supportTint:support+(watch?' du modèle conservé':' du modèle conservée'));
+}
 function jewelryMountPixel(r,g,b,stoneMask,metal){
  if(!metal||metal==='doré')return [r,g,b];
  const m=Math.max(0,Math.min(1,(r-b-28)/25))*Math.max(0,Math.min(1,(g-b-12)/20))*Math.max(0,Math.min(1,(250-Math.min(r,g,b))/20))*(1-stoneMask);
@@ -301,11 +322,11 @@ items[$('universe').value].forEach(n=>$('piece').add(new Option(n,n)));
 pieces();
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 let current=null,url;
-function swatch(h,click){
+function swatch(h,click,labelOverride){
 const e=document.createElement('div');
 e.className='swatch';
 const chip=document.createElement('div');chip.className='chip';chip.style.backgroundColor=h;
-const label=document.createElement('p');label.textContent=name(h);
+const label=document.createElement('p');label.textContent=labelOverride??name(h);
 const code=document.createElement('small');code.textContent=h;
 e.append(chip,label,code);
 if(click)e.onclick=()=>show(h);
@@ -425,7 +446,7 @@ if(male){title=['Chic et élégant','Décontracté et raffiné','Casual et moder
 const box=document.createElement('div');box.className='harmony';box.dataset.palette=JSON.stringify(list);
 const head=document.createElement('strong');head.textContent=title;
 const row=document.createElement('div');row.className='palette';
- [...new Set(list)].forEach(c=>row.append(swatch(c,false)));
+ [...new Set(list)].forEach(c=>row.append(swatch(c,false,$('universe').value==='bijoux'?(c===h?StudioColors.jewelryName(c):jewelryStoneName(c)):undefined)));
 const visual=document.createElement('div');visual.className='visual';
 const advice=document.createElement('div');advice.className='advice';
 articles.forEach((n,i)=>{
@@ -441,7 +462,7 @@ if(i===0&&own&&url){
 const img=document.createElement('img');img.src=url;img.dataset.studioOriginal='true';holder.append(img);
 const tag=document.createElement('small');tag.textContent='Ta photo';item.append(tag);
 }else drawPhoto(n,color,holder,$('universe').value==='bijoux'?jewelryMetal(h):null);
-const line=document.createElement('div');line.dataset.color=color;line.textContent=(i===0?'Ton élément — ':'')+displayName+' : '+($('universe').value==='bijoux'&&i>0?(n==='Montre'?'cadran ':'pierre ')+StudioColors.name(color)+' — '+(jewelryMetal(h)?'monture '+jewelryMetal(h):'monture du modèle conservée'):name(color)+($('universe').value==='bijoux'&&i===0&&jewelryMetal(h)?' — teinte métallique '+jewelryMetal(h):''));advice.append(line);
+const line=document.createElement('div');line.dataset.color=color;line.textContent=(i===0?'Ton élément — ':'')+displayName+' : '+($('universe').value==='bijoux'?jewelryDescription(n,i,color,h):name(color));advice.append(line);
 });
 box.append(head,row,visual,advice);$('harmonies').append(box);
 });
@@ -932,6 +953,7 @@ show=async function(h){
 <script>
 const nomCouleurFinal=name;
 name=function(h){
+ if($('universe').value==='bijoux')return StudioColors.jewelryName(h);
 if(String(h).toLowerCase()==='#986a45')return 'camel';
 if(String(h).toLowerCase()==='#79543b')return 'marron';
 const [r,g,b]=rgb(h);
@@ -1054,7 +1076,7 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
    const note=document.createElement('p');note.textContent='Recherches externes : les produits, prix et disponibilités ne sont pas vérifiés.';details.append(note);
    const suggestions=entries.map((line,index)=>{
     const id=String(index+1);
-    return {id,category:line.textContent.split(' : ')[0],colorName:name(line.dataset.color),color:line.dataset.color,line,tile:box.querySelector('.visual > [data-slot="'+id+'"]')};
+    return {id,category:line.textContent.split(' : ')[0],colorName:$('universe').value==='bijoux'?jewelryStoneName(line.dataset.color):name(line.dataset.color),color:line.dataset.color,line,tile:box.querySelector('.visual > [data-slot="'+id+'"]')};
    });
    const list=look.shoppingList(suggestions).map(item=>({...suggestions[Number(item.id)-1],search:item.search}));
    if(!list.length)return;
@@ -1112,13 +1134,13 @@ if(['https://studio-inspiration-test.pages.dev','https://integration-quota-isole
      item.category=display(category);item.variant=variant;
      const label=variant?item.category+' · recherche : '+variant:item.category;
      item.tile.children[1].textContent=label;
-     item.line.firstChild.textContent=label+' : '+item.colorName;
+     item.line.firstChild.textContent=label+' : '+(universe==='bijoux'?jewelryDescription(category,1,item.color,h):item.colorName);
      if(entry.keepLabel)entry.keepLabel.textContent=' '+item.category;
      check.checked=false;
     }
     async function prepare(item,category){
      const staging=document.createElement('div');
-     await drawPhoto(category,item.color,staging);
+     await drawPhoto(category,item.color,staging,universe==='bijoux'?jewelryMetal(h):null);
      return staging.querySelector('canvas');
     }
     const canUpdate=()=>box.isConnected&&request===analysisRequest;
