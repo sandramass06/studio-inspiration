@@ -13,3 +13,11 @@ export function shoppingSearch({category,color,style,material}={}){
  const q=parts.join(' ');
  return {query:q,url:'https://www.google.com/search?q='+encodeURIComponent(q),kind:'external-search',verifiedProduct:false};
 }
+
+// Target shopping results without asserting merchant availability or prices.
+export function personalizedShoppingSearch({category,color,variant,criteria=[],universe}={}){
+ const context={mode:'mode vêtement',deco:'décoration intérieure',beaute:'maquillage',bijoux:'bijoux accessoires'}[universe];
+ const words=[variant,...(Array.isArray(criteria)?criteria:[]),context].filter(v=>typeof v==='string'&&v.trim());
+ const result=shoppingSearch({category,color,style:[...new Set(words)].join(' ')});
+ return result?{...result,url:result.url+'&tbm=shop'}:null;
+}

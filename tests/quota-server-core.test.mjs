@@ -71,3 +71,29 @@ test('invalid result releases the reservation and a lost attempt returns no resu
   const next = {...request,requestId:request.requestId.slice(0,-1)+'2'};
   assert.deepEqual(await analyzeWithQuota(next,{...dependencies,finish:async()=>false}),{status:409,kind:'reservation_lost'});
 });
+
+test('premium-only requests never reserve free credits after entitlement expires', async () => {
+  const {accounts, dependencies} = fixture();
+  let called=0;
+  const guarded={...dependencies,
+    reserve:async()=>{called++;assert.fail('unexpected free reservation');},
+    finish:async()=>assert.fail('unexpected free completion'),
+    analyze:async()=>{called++;assert.fail('unexpected analysis');}
+  };
+  assert.deepEqual(await analyzeWithQuota({...request,premiumOnly:true},guarded),
+    {status:409,kind:'access_changed',premium:false});
+  assert.equal(called,0);
+  assert.equal(accounts.size,0);
+  // A normal free request still consumes exactly one credit after explicit consent.
+  assert.equal((await analyzeWithQuota(request,dependencies)).remaining,2);
+});
+
+test('premium-only requests require a valid authenticated user and full payload',async()=>{
+  const {accounts,dependencies}=fixture();
+  const paid={...request,premiumOnly:true,user:{...request.user,id:'premium'}};
+  assert.equal((await analyzeWithQuota(paid,dependencies)).premium,true);
+  assert.equal(accounts.size,0);
+  assert.equal((await analyzeWithQuota({...paid,user:{id:'premium'}},dependencies)).status,403);
+  assert.equal((await analyzeWithQuota({...paid,payload:{...paid.payload,h:'#zzzzzz'}},dependencies)).status,400);
+  assert.equal(accounts.size,0);
+});

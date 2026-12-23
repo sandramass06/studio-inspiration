@@ -1,0 +1,11 @@
+# Synchronisation de l'aperçu isolé — 23 décembre 2026
+
+Point de reprise : `prep/lancement-commercial` à `436c2ccf0d66cbfe6bb6212323821c75efa94a9e`. Le projet Supabase Test a la fonction `studio-quota-analysis` ACTIVE v10, JWT vérifié ; son CORS autorise déjà `https://integration-quota-isole.studio-inspiration-test.pages.dev`. Aucun changement serveur nécessaire. La production n'est pas modifiée.
+
+Constat navigateur : domaine `studio-inspiration-test.pages.dev` et aperçu `integration-quota-isole` chargent l'ancien texte (« Vos photos restent sur votre appareil »). L'aperçu `prep-lancement-commercial` renvoie « Deployment Not Found ». La console Cloudflare demande une authentification. GitHub Actions 51186766371 et 51185075930 se terminent en `startup_failure`, sans jobs. Ce n'est pas une preuve d'échec des assertions applicatives.
+
+Correctif : sélectionner les clés **publiables** et le projet backend en fonction de deux origines HTTPS exactes. Seul l'aperçu isolé déjà autorisé utilise Test ; le domaine officiel conserve son projet initial. Les autres origines restent fermées. Achats toujours désactivés dans toutes les configurations. Invalidation du cache pour le module compte/configuration. Aucun changement de moteur d'harmonies, quotas, Stripe ni serveur.
+
+Contrôles locaux (Node 24) : 4 tests réussis en configuration Production simulée (dont les trois nouveaux contrôles d'origine), 4 réussis en configuration Test simulée ; chaque accès API du scénario DOM est vérifié contre le backend attendu. Aucune requête Supabase/Stripe réelle. Le scénario mobile Playwright est paramétrable avec `STUDIO_BROWSER_ENV=isolated`. Il n'a pas démarré localement : le wrapper Chromium est installé mais son exécutable manque (`/usr/lib/chromium/chromium: not found`). Ne pas considérer le test mobile comme réussi. La vérification visuelle et le paiement de test réel restent à faire après déploiement.
+
+Historique : l'ancienne branche `integration/quota-isole` (`4c68b10b937499a06ba5fb59d00d47a81a9ddcd5`) a divergé. Son correctif « une photo = une analyse, affinements gratuits » est implémenté dans la préparation avec le nouveau garde-fou premium et la reprise de session ; ne jamais faire de force-push. Vérifier la réconciliation avant publication sur cet aperçu. Ne pas modifier main ou activer les paiements.

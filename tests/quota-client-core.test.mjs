@@ -30,3 +30,14 @@ test('validates the server counter and retains pending reservations',async()=>{
  assert.equal((await client.analyze(input)).kind,'exhausted');
  assert.equal(client.canRetry(input),false);
 });
+
+test('concurrent identical requests share one call and cannot override the request ID',async()=>{
+ let calls=0;
+ const client=createQuotaClient(async(action,body)=>{
+  calls++;assert.equal(body.requestId,'generated');
+  await new Promise(resolve=>setTimeout(resolve,10));
+  return {remaining:2,result:{palettes:[]}};
+ },()=> 'generated');
+ const results=await Promise.all([client.analyze({...input,requestId:'override'}),client.analyze(input)]);
+ assert.equal(calls,1);assert.deepEqual(results[0],results[1]);
+});
