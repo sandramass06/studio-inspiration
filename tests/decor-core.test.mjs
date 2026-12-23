@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {decorPlan} from '../decor-core.mjs';
+const m={id:'a',universe:'deco',category:'rideaux',audience:'non-applicable',styles:['moderne'],seasons:[],occasions:[],asset:'assets/models/a.webp',status:'approved',provenance:{source:'fixture',date:'2026-11-29',evidence:'fixture',commercial:true,modification:true,export:true,thirdPartyReviewed:true}};
+const existing=[{category:'canape',color:'#123456'}],p=['#abcdef'];
+assert.equal(decorPlan(existing,[m],p).kept[0].color,'#123456');
+assert.equal(decorPlan(existing,[m],p).suggestions[0].color,p[0]);
+assert.equal(decorPlan(existing,[m],p).suggestions[0].price,null);
+assert.equal(decorPlan(existing,[{...m,category:'canape'}],p).suggestions.length,0);
+assert.equal(decorPlan(existing,[{...m,status:'draft'}],p).suggestions.length,0);
+assert.equal(decorPlan(existing,[m],p,{style:'classique'}).suggestions.length,0);
+assert.equal(decorPlan(existing,[m,{...m,id:'b'}],p).suggestions.length,1);
+assert.equal(decorPlan(existing,[m],[]),null);
+assert.equal(decorPlan(existing,[m],['bad']),null);

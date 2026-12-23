@@ -1,0 +1,4 @@
+# Activation et validation PostHog
+Cloudflare Pages test uniquement : définir POSTHOG_PROJECT_TOKEN avec la clé publique du projet Studio Inspiration (372192), puis exécuter node scripts/configure-analytics.mjs dans la commande de build existante sans supprimer les autres étapes. Ne pas utiliser de clé personnelle. Vérifier que le fichier généré est servi et que la politique CSP autorise uniquement l'hôte européen nécessaire.
+Tester refus, acceptation, retrait, navigation, absence de données personnelles et réception des événements avec environment=test.
+Les achats confirmés doivent provenir du registre de transactions serveur, pas d'une URL de retour ni d'un droit d'accès manuel. Ne pas envoyer de données client à PostHog sans consentement. Pour les chiffres financiers exhaustifs, utiliser Stripe et le registre serveur, indépendamment du consentement statistique. Ne pas présenter les clics de paiement comme des ventes.

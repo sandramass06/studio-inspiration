@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {completeLook,shoppingList} from '../look-core.mjs';
+const palette=['#123456','#abcdef'];
+const m={id:'a',universe:'mode',category:'chemise',color:'#123456',colorName:'bleu marine'};
+const j={id:'b',universe:'bijoux',category:'bracelet',color:'#abcdef'};
+const b={id:'c',universe:'beaute',category:'vernis',color:'#ABCDEF'};
+assert.equal(completeLook([m,j,b],palette).complete,true);
+assert.equal(completeLook([m,j],palette).complete,false);
+assert.equal(completeLook([m,m,j],palette).items.length,2);
+assert.equal(completeLook([m,{...j,color:'#ffffff'}],palette).items.length,1);
+assert.equal(completeLook([m,{...j,universe:'deco'}],palette).items.length,1);
+assert.equal(completeLook([m],['invalid']),null);
+assert.equal(completeLook([m],palette).palette.join(','),palette.join(','));
+assert.equal(shoppingList([m,m,j]).length,2);
+assert.equal(shoppingList([m])[0].price,null);
+assert.equal(shoppingList([m])[0].search.query,'chemise bleu marine');
+assert.equal(shoppingList([m])[0].search.verifiedProduct,false);
+assert.equal(shoppingList([null,{id:'z'}]).length,0);
