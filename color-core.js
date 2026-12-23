@@ -83,5 +83,48 @@ if(hue<300)return 'violet';
 return 'rose';
 }
 
-root.StudioColors={extract,lab,dist,name};
+
+// Jewelry-specific heuristic: prioritize warm metallic pixels and nearby detail,
+// not the dominant neutral screenshot background. Never infer metal composition.
+function jewelryName(h){
+ const [r,g,b]=rgb(h),d=Math.max(r,g,b)-Math.min(r,g,b);
+ if(r>=g&&g>b+18&&r-b>=30&&r-g<=65&&r>=115)return 'doré';
+ if(r>g+18&&r>b+15&&Math.abs(g-b)<22&&r>=145)return 'or rose (teinte)';
+ if(r>g+30&&g>b+12&&r<205)return 'cuivré';
+ if(d<=22&&r>=100&&r<235)return 'gris argenté';
+ return name(h);
+}
+function extractJewelry(data,w,h){
+ const step=Math.max(1,Math.ceil(Math.sqrt(w*h/30000)));
+ const bins=new Map(), samples=[], edgeBins=new Map();let total=0,edgeTotal=0;
+ for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){
+  const i=(y*w+x)*4;if(data[i+3]<128)continue;total++;
+  const c=[data[i],data[i+1],data[i+2]],label=jewelryName(hex(c));
+  samples.push({x,y,c,label});
+  if(x<step||y<step||x>=w-step||y>=h-step){edgeTotal++;edgeBins.set(label,(edgeBins.get(label)||0)+1);}
+  if(!['doré','or rose (teinte)','cuivré'].includes(label))continue;
+  const key=label;let v=bins.get(key);if(!v){v={n:0,sum:[0,0,0],x:0,y:0};bins.set(key,v);}
+  v.n++;v.x+=x;v.y+=y;c.forEach((a,j)=>v.sum[j]+=a);
+ }
+ const metals=[...bins.entries()].filter(([label,v])=>v.n>=Math.max(8,total*.008)&&(edgeBins.get(label)||0)<edgeTotal*.35).map(([,v])=>v).sort((a,b)=>b.n-a.n);
+ if(!metals.length)return extract(data,w,h);
+ const primary=metals[0],cx=primary.x/primary.n,cy=primary.y/primary.n;
+ const radius=Math.min(w,h)*.24;
+ const detail=new Map();let nearby=0;
+ for(const p of samples){
+  if(Math.hypot(p.x-cx,p.y-cy)>radius)continue;nearby++;
+  const [r,g,b]=p.c,d=Math.max(r,g,b)-Math.min(r,g,b);
+  if(p.label==='gris argenté'&&Math.max(r,g,b)<220&&Math.min(r,g,b)>105&&d<=12||d>=65&&!['doré','or rose (teinte)','cuivré'].includes(p.label)){
+   let v=detail.get(p.label);if(!v){v={n:0,sum:[0,0,0]};detail.set(p.label,v);}
+   v.n++;p.c.forEach((a,j)=>v.sum[j]+=a);
+  }
+ }
+ const colors=metals.map(v=>hex(v.sum.map(a=>a/v.n)));
+ for(const v of [...detail.values()].sort((a,b)=>b.n-a.n)){
+  if(v.n<Math.max(6,nearby*.025))continue;
+  const c=hex(v.sum.map(a=>a/v.n));if(colors.every(k=>dist(lab(...rgb(k)),lab(...rgb(c)))>15))colors.push(c);
+ }
+ return colors.slice(0,5);
+}
+root.StudioColors={extract,lab,dist,name,jewelryName,extractJewelry};
 })(globalThis);
