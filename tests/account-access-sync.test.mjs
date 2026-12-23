@@ -14,12 +14,15 @@ test('synchronization of account access, quota and stale responses',async()=>{
   replaceChildren(...nodes){this.children=nodes;}
   scrollIntoView(){}
  }
+ const testEnvironment=process.env.STUDIO_BROWSER_ENV==='isolated';
+ const origin=testEnvironment?'https://integration-quota-isole.studio-inspiration-test.pages.dev':'https://studio-inspiration.pages.dev';
+ const apiOrigin=testEnvironment?'https://nnyxfabephnwuybadlwo.supabase.co':'https://hhckfginbjmoaflfqsfx.supabase.co';
  const elements=new Map(),storage=new Map(),doc=new EventTarget(),win=new EventTarget();
  doc.getElementById=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
  doc.createElement=()=>new Element();doc.createTextNode=text=>text;doc.querySelectorAll=()=>[];doc.visibilityState='visible';
  win.confirm=()=>true;
- Object.assign(globalThis,{document:doc,window:win,location:new URL('https://studio-inspiration.pages.dev/'),localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
- const key='studio-inspiration-production-session-v1',session={access_token:'test-token',refresh_token:'test-refresh'};
+ Object.assign(globalThis,{document:doc,window:win,location:new URL(origin+'/'),localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
+ const key=testEnvironment?'studio-inspiration-isolated-session-v1':'studio-inspiration-production-session-v1',session={access_token:'test-token',refresh_token:'test-refresh'};
  const account={id:'fixture-account-A',email:'studio@example.invalid',email_confirmed_at:'confirmed'};
  const accountB={id:'fixture-account-B',email:'other@example.invalid',email_confirmed_at:'confirmed'};
  const sessionB={access_token:'test-token-b',refresh_token:'test-refresh-b'};
@@ -29,6 +32,7 @@ test('synchronization of account access, quota and stale responses',async()=>{
  let premium=true,remaining=3,malformed=false,offline=false,legacyBackend=false,expired=false,analyses=0,premiumRequests=0,refines=0,pause=null,arrive,release,requestId,resets=0;
  doc.addEventListener('studio-account-reset',()=>resets++);
  globalThis.fetch=async(url,options)=>{
+  assert.equal(new URL(url).origin,apiOrigin,'all requests must stay inside the selected backend');
   const path=new URL(url).pathname;const active=options.headers.Authorization==='Bearer test-token-b'?accountB:account;
   let result={},status=200;
   if(path==='/auth/v1/user'){status=expired?401:200;result=active;}

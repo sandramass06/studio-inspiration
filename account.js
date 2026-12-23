@@ -1,4 +1,4 @@
-import {config} from './account-config.js';
+import {config} from './account-config.js?v=isolated-sync-20261223';
 import {checkoutUrl} from './account-core.mjs';
 import {createQuotaClient} from './quota-client-core.mjs';
 const el=id=>document.getElementById(id), say=t=>el('account-message').textContent=t, diag=t=>el('auth-diagnostic').textContent=t;

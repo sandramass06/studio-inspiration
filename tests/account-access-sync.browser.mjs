@@ -7,8 +7,10 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 // Route EVERYTHING locally. Even the public site URL is served by Playwright
 // from this checkout; no Supabase, Stripe or analytics requests leave Chromium.
 const root=fileURLToPath(new URL('../',import.meta.url));
-const origin='https://studio-inspiration.pages.dev';
-const sessionKey='studio-inspiration-production-session-v1';
+const testEnvironment=process.env.STUDIO_BROWSER_ENV==='isolated';
+const origin=testEnvironment?'https://integration-quota-isole.studio-inspiration-test.pages.dev':'https://studio-inspiration.pages.dev';
+const apiOrigin=testEnvironment?'https://nnyxfabephnwuybadlwo.supabase.co':'https://hhckfginbjmoaflfqsfx.supabase.co';
+const sessionKey=testEnvironment?'studio-inspiration-isolated-session-v1':'studio-inspiration-production-session-v1';
 const account={id:'fixture-account-A',email:'studio@example.invalid',email_confirmed_at:'2026-12-01'};
 const session={access_token:'fixture-token',refresh_token:'fixture-refresh'};
 const browser=await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
@@ -25,7 +27,7 @@ await context.route('**/*',async route=>{
   const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}[extname(path)];
   return route.fulfill({path,...(mime?{contentType:mime}:{})});
  }
- if(u.origin!=='https://hhckfginbjmoaflfqsfx.supabase.co')return route.abort();
+ if(u.origin!==apiOrigin)return route.abort();
  const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'apikey,authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
  let status=200,json={};
